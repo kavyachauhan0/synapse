@@ -1,0 +1,21 @@
+BIRCH AUDIO RENTALS - FICTIONAL SAMPLE INVOICE
+
+Invoice number: BR-1042
+Customer: Birch student club
+Invoice date: 2027-08-03
+Payment due date: 2027-08-13
+
+ITEMS
+Four microphone kits at 1,200 INR each: line total 4,800 INR.
+One projector at 3,500 INR: line total 3,500 INR.
+
+SUBTOTAL: 8,300 INR.
+CLUB DISCOUNT: 300 INR.
+FINAL AMOUNT DUE: 8,000 INR.
+
+Payment can be made by bank transfer. Include BR-1042 in the transfer reference.
+The equipment is rented for one event day. Collection is from the campus store.
+Return all equipment by 18:00 on the event day. An extension requires written agreement.
+
+The invoice does not specify a GST rate or a GST registration number. Do not infer a tax percentage from the listed amounts.
+The discount is applied once to the subtotal, not once per item. This is a fictional invoice for software evaluation, not a tax document.

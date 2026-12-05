@@ -68,6 +68,8 @@ For the complete local container deployment, `npm.cmd run up` builds/starts the 
 
 ## Verify and demonstrate
 
+For a simple real-model answer-quality benchmark, run `npm.cmd run evaluate`, then open `evaluation/RESULTS.md`. It measures reference-answer pass rate, evidence retrieval, and average response time without testing deployment. See [evaluation instructions and limitations](evaluation/README.md).
+
 ```powershell
 npm.cmd run check
 npm.cmd run test:integration
@@ -79,4 +81,4 @@ npm.cmd run test:ui
 
 Demo limits: 3 documents/workspace, 2 MB/file, 25 PDF pages, 50,000 extracted characters/file. Scanned PDFs need OCR first. Hosted AI has question quotas; answers can be incorrect, so source inspection matters.
 
-For interviews, use [the walkthrough and explanation prompts](docs/DEMO.md). Add your deployed URL to this repository's About/Website field after completing the cloud checks. Keep API keys and `.env` files private; placeholders are in `.env.cloud.example`.
+For interviews, open [the complete HTML preparation guide](docs/INTERVIEW_PREP.html) in your browser. It explains the implementation, workflow inputs/outputs, configuration, evaluation, limitations and 55 interview questions. A shorter [demo walkthrough](docs/DEMO.md) is also available. Add your deployed URL to this repository's About/Website field after completing the cloud checks. Keep API keys and `.env` files private; placeholders are in `.env.cloud.example`.

@@ -11,3 +11,4 @@ backend/.env
 backend/test
 e2e
 .git
+evaluation

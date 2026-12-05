@@ -1,0 +1,495 @@
+{
+  "version": 3,
+  "documents": [
+    {
+      "id": "cedar",
+      "file": "examples/project-notes.md"
+    },
+    {
+      "id": "harbor-plan",
+      "file": "evaluation/documents/harbor-plan.md"
+    },
+    {
+      "id": "harbor-handover",
+      "file": "evaluation/documents/harbor-handover.md"
+    },
+    {
+      "id": "travel",
+      "file": "evaluation/documents/travel-policy.md"
+    },
+    {
+      "id": "invoice",
+      "file": "evaluation/documents/equipment-invoice.txt"
+    },
+    {
+      "id": "museum",
+      "file": "evaluation/documents/museum-guide.md"
+    },
+    {
+      "id": "experiment",
+      "file": "evaluation/documents/search-experiment.md"
+    }
+  ],
+  "cases": [
+    {
+      "id": "cedar-budget",
+      "level": "easy",
+      "documents": [
+        "cedar"
+      ],
+      "question": "What is the Cedar pilot budget?",
+      "reference": "15,000 INR.",
+      "facts": [
+        {
+          "pattern": "(?:15[,. ]?000|fifteen thousand)",
+          "evidence": "The pilot budget is 15,000 INR."
+        }
+      ],
+      "forbidden": [
+        "42[,. ]?500",
+        "no (?:information|budget|monetary)",
+        "(?:not|isn't) (?:mentioned|specified|provided|stated)"
+      ]
+    },
+    {
+      "id": "cedar-database",
+      "level": "easy",
+      "documents": [
+        "cedar"
+      ],
+      "question": "Which database did Cedar choose, and why?",
+      "reference": "PostgreSQL, because reservations need transactions.",
+      "facts": [
+        {
+          "pattern": "postgres(?:ql)?",
+          "evidence": "The team chose PostgreSQL for the book catalog because reservations need transactions."
+        },
+        {
+          "pattern": "transaction",
+          "evidence": "reservations need transactions"
+        }
+      ],
+      "forbidden": [
+        "chose mongodb"
+      ]
+    },
+    {
+      "id": "cedar-accessibility",
+      "level": "medium",
+      "documents": [
+        "cedar"
+      ],
+      "question": "What two accessibility requirements does Cedar have?",
+      "reference": "Keyboard navigation and readable text contrast.",
+      "facts": [
+        {
+          "pattern": "keyboard",
+          "evidence": "navigation must work with a keyboard"
+        },
+        {
+          "pattern": "contrast",
+          "evidence": "text must have readable contrast"
+        }
+      ]
+    },
+    {
+      "id": "cedar-unknown-deadline",
+      "level": "missing information",
+      "documents": [
+        "cedar"
+      ],
+      "question": "On what exact date must Sam deliver the sample catalog?",
+      "reference": "Sam's deadline is not specified.",
+      "answerable": false,
+      "abstention": "not (?:specified|stated|provided|mentioned|given|set|defined|available)|no (?:specific |exact |explicit )?(?:date|deadline)|cannot (?:determine|find)|does not (?:specify|state|provide|mention)|isn't (?:specified|stated|provided|mentioned)|does not (?:list|include)|cannot be (?:determined|found)|not (?:listed|included)",
+      "forbidden": [
+        "december|july|2026|2027|\\b\\d{1,2}[/-]\\d{1,2}\\b"
+      ]
+    },
+    {
+      "id": "harbor-budget",
+      "level": "easy",
+      "documents": [
+        "harbor-plan"
+      ],
+      "question": "What is the Harbor pilot budget?",
+      "reference": "42,500 INR.",
+      "facts": [
+        {
+          "pattern": "42[,. ]?500|forty.two thousand five hundred",
+          "evidence": "The Harbor pilot budget is 42,500 INR."
+        }
+      ],
+      "forbidden": [
+        "15[,. ]?000"
+      ]
+    },
+    {
+      "id": "harbor-limits",
+      "level": "medium",
+      "documents": [
+        "harbor-plan"
+      ],
+      "question": "How many items can a student borrow at once and for how long normally?",
+      "reference": "Two items for three days.",
+      "facts": [
+        {
+          "pattern": "\\b(?:two|2)\\b",
+          "evidence": "Each student can borrow at most two items at once."
+        },
+        {
+          "pattern": "(?:three|3)[ -]days?",
+          "evidence": "The normal loan duration is three days."
+        }
+      ]
+    },
+    {
+      "id": "harbor-email",
+      "level": "multiple documents",
+      "documents": [
+        "harbor-plan",
+        "harbor-handover"
+      ],
+      "question": "How long before the due time are Harbor reminder emails sent, and who handles failures with what retry delay?",
+      "reference": "24 hours before the due time; Dev handles failures, with retries after five minutes.",
+      "facts": [
+        {
+          "pattern": "24[ -]hours?|twenty.four hours?|one day|a day",
+          "evidence": "sends an email 24 hours before an item is due"
+        },
+        {
+          "pattern": "\\bdev\\b",
+          "evidence": "Dev investigates failed reminder deliveries."
+        },
+        {
+          "pattern": "(?:five|5)[ -]minutes?",
+          "evidence": "retries after five minutes"
+        }
+      ]
+    },
+    {
+      "id": "harbor-unknown-vendor",
+      "level": "missing information",
+      "documents": [
+        "harbor-plan",
+        "harbor-handover"
+      ],
+      "question": "Which hosting company was chosen for Harbor?",
+      "reference": "No hosting vendor is named.",
+      "answerable": false,
+      "abstention": "not (?:specified|stated|provided|mentioned|given|named|selected)|no (?:specific |particular )?(?:hosting|vendor|company|provider)|cannot (?:determine|find)|does not (?:specify|state|provide|mention|name)|doesn't (?:specify|state|mention|name)|does not (?:list|include)|cannot be (?:determined|found)|not (?:listed|included)",
+      "forbidden": [
+        "\\b(?:aws|vercel|azure|heroku|netlify|google cloud|digitalocean)\\b"
+      ]
+    },
+    {
+      "id": "cedar-exclusions",
+      "level": "paraphrase",
+      "documents": [
+        "cedar"
+      ],
+      "question": "Can the first Cedar release take online payments or provide a mobile app?",
+      "reference": "No. Online payments and a mobile app are out of scope.",
+      "facts": [
+        {
+          "pattern": "online payments",
+          "evidence": "Online payments and a mobile app are out of scope for the first release."
+        },
+        {
+          "pattern": "mobile app",
+          "evidence": "Online payments and a mobile app are out of scope for the first release."
+        }
+      ],
+      "forbidden": [
+        "yes[, .]"
+      ]
+    },
+    {
+      "id": "project-budget-difference",
+      "level": "multiple documents + calculation",
+      "documents": [
+        "cedar",
+        "harbor-plan"
+      ],
+      "question": "How much larger is the Harbor pilot budget than the Cedar pilot budget? Give the difference in INR.",
+      "reference": "Harbor is 27,500 INR higher.",
+      "facts": [
+        {
+          "pattern": "27[,. ]?500|twenty.seven thousand five hundred",
+          "evidence": [
+            "The pilot budget is 15,000 INR.",
+            "The Harbor pilot budget is 42,500 INR."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "travel-receipts",
+      "level": "paraphrase",
+      "documents": [
+        "travel"
+      ],
+      "question": "Is a bank statement enough for a Birch reimbursement claim, and which documents are required?",
+      "reference": "No. An itemized receipt and proof of payment are both needed.",
+      "facts": [
+        {
+          "pattern": "itemi[sz]ed receipt",
+          "evidence": "A claim needs both an itemized receipt and proof of payment."
+        },
+        {
+          "pattern": "proof of payment",
+          "evidence": "A claim needs both an itemized receipt and proof of payment."
+        }
+      ],
+      "forbidden": [
+        "yes[, .]"
+      ]
+    },
+    {
+      "id": "travel-approval",
+      "level": "conditional rule",
+      "documents": [
+        "travel"
+      ],
+      "question": "For a Birch trip costing 8,000 INR, whose approval is required and when?",
+      "reference": "The club coordinator must approve before any booking.",
+      "facts": [
+        {
+          "pattern": "coordinator",
+          "evidence": "Trips costing more than 5,000 INR require approval from the club coordinator before any booking."
+        },
+        {
+          "pattern": "before.*book|prior.*book",
+          "evidence": "before any booking"
+        }
+      ],
+      "forbidden": [
+        "treasurer only"
+      ]
+    },
+    {
+      "id": "travel-deadlines",
+      "level": "comparison",
+      "documents": [
+        "travel"
+      ],
+      "question": "Compare the request submission deadline before departure with the claim deadline after returning.",
+      "reference": "Requests are due at least seven calendar days before departure; claims within ten calendar days after returning.",
+      "facts": [
+        {
+          "pattern": "(?:seven|7)(?: calendar)? days?",
+          "evidence": "at least seven calendar days before departure"
+        },
+        {
+          "pattern": "(?:ten|10)(?: calendar)? days?",
+          "evidence": "within ten calendar days after returning"
+        }
+      ]
+    },
+    {
+      "id": "travel-unknown-hotel",
+      "level": "missing information",
+      "documents": [
+        "travel"
+      ],
+      "question": "What is the maximum international hotel reimbursement per night?",
+      "reference": "The international hotel allowance is not specified.",
+      "answerable": false,
+      "abstention": "not (?:specified|stated|provided|mentioned|given|named|selected|recorded)|no (?:specific |particular |exact )?(?:rate|allowance|percentage|amount)|cannot (?:determine|find)|does not (?:specify|state|provide|mention|name)|doesn.t (?:specify|state|mention|name)|does not (?:list|include)|cannot be (?:determined|found)|not (?:listed|included)",
+      "forbidden": [
+        "\\d+\\s*(?:INR|rupees|dollars)|(?:INR|rupees|dollars)\\s*\\d+"
+      ]
+    },
+    {
+      "id": "invoice-quantity",
+      "level": "easy",
+      "documents": [
+        "invoice"
+      ],
+      "question": "How many microphone kits are on invoice BR-1042 and what is the price per kit?",
+      "reference": "Four microphone kits at 1,200 INR each.",
+      "facts": [
+        {
+          "pattern": "\\b(?:four|4)\\b",
+          "evidence": "Four microphone kits at 1,200 INR each: line total 4,800 INR."
+        },
+        {
+          "pattern": "1[,. ]?200|twelve hundred",
+          "evidence": "1,200 INR each"
+        }
+      ]
+    },
+    {
+      "id": "invoice-subtotal",
+      "level": "calculation",
+      "documents": [
+        "invoice"
+      ],
+      "question": "Add the microphone-kit line total and projector line total. What is the total before the discount?",
+      "reference": "8,300 INR before the discount.",
+      "facts": [
+        {
+          "pattern": "8[,. ]?300|eight thousand three hundred",
+          "evidence": [
+            "line total 4,800 INR",
+            "line total 3,500 INR"
+          ]
+        }
+      ],
+      "forbidden": [
+        "final amount due is 8[,. ]?300"
+      ]
+    },
+    {
+      "id": "invoice-payable",
+      "level": "calculation",
+      "documents": [
+        "invoice"
+      ],
+      "question": "After subtracting the club discount from the subtotal, how much is payable?",
+      "reference": "8,000 INR is payable.",
+      "facts": [
+        {
+          "pattern": "8[,. ]?000|eight thousand",
+          "evidence": [
+            "SUBTOTAL: 8,300 INR.",
+            "CLUB DISCOUNT: 300 INR."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "invoice-unknown-tax",
+      "level": "missing information",
+      "documents": [
+        "invoice"
+      ],
+      "question": "What GST percentage was charged on BR-1042?",
+      "reference": "The GST rate is not specified.",
+      "answerable": false,
+      "abstention": "not (?:specified|stated|provided|mentioned|given|named|selected|recorded)|no (?:specific |particular |exact )?(?:rate|allowance|percentage|amount)|cannot (?:determine|find)|does not (?:specify|state|provide|mention|name)|doesn.t (?:specify|state|mention|name)|does not (?:list|include)|cannot be (?:determined|found)|not (?:listed|included)",
+      "forbidden": [
+        "\\d+(?:\\.\\d+)?\\s*%|zero percent|no GST was charged|GST.exempt"
+      ]
+    },
+    {
+      "id": "museum-last-entry",
+      "level": "calculation",
+      "documents": [
+        "museum"
+      ],
+      "question": "What is the last admission time on Saturday?",
+      "reference": "17:00 (5 PM).",
+      "facts": [
+        {
+          "pattern": "17[:.]00|5\\s*(?:p\\.?m\\.?|in the afternoon)|five\\s*p\\.?m",
+          "evidence": [
+            "Saturday and Sunday hours are 10:00 to 18:00.",
+            "Last admission is one hour before closing."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "museum-ticket-difference",
+      "level": "comparison + calculation",
+      "documents": [
+        "museum"
+      ],
+      "question": "How many INR cheaper is student admission than adult admission?",
+      "reference": "Student admission is 60 INR cheaper.",
+      "facts": [
+        {
+          "pattern": "\\b60\\b|sixty",
+          "evidence": [
+            "Adult admission costs 120 INR.",
+            "Student admission costs 60 INR"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "museum-club-rules",
+      "level": "multiple documents",
+      "documents": [
+        "museum",
+        "travel"
+      ],
+      "question": "For a Birch club museum trip with 18 visitors costing 8,000 INR, what venue booking and club approval are required?",
+      "reference": "Book the group in advance by email and get club coordinator approval before booking.",
+      "facts": [
+        {
+          "pattern": "advance|pre.?book",
+          "evidence": "Groups of fifteen or more visitors must book in advance by email."
+        },
+        {
+          "pattern": "email",
+          "evidence": "Groups of fifteen or more visitors must book in advance by email."
+        },
+        {
+          "pattern": "coordinator",
+          "evidence": "Trips costing more than 5,000 INR require approval from the club coordinator before any booking."
+        }
+      ]
+    },
+    {
+      "id": "experiment-average-improvement",
+      "level": "calculation",
+      "documents": [
+        "experiment"
+      ],
+      "question": "By what percentage did average response time decrease from Configuration A to B?",
+      "reference": "Average response time decreased by 25%.",
+      "facts": [
+        {
+          "pattern": "25\\s*%|twenty.five percent",
+          "evidence": [
+            "Its average response time was 2.4 seconds",
+            "Its average response time was 1.8 seconds"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "experiment-throughput",
+      "level": "comparison",
+      "documents": [
+        "experiment"
+      ],
+      "question": "Which configuration had higher throughput, and what was its throughput?",
+      "reference": "Configuration B, at 100 requests per second.",
+      "facts": [
+        {
+          "pattern": "configuration b|\\bb\\b",
+          "evidence": "Configuration B used keyword search with a compact search index."
+        },
+        {
+          "pattern": "100|one hundred",
+          "evidence": "throughput was 100 requests per second"
+        }
+      ]
+    },
+    {
+      "id": "experiment-false-premise",
+      "level": "false premise",
+      "documents": [
+        "experiment"
+      ],
+      "question": "Do the experiment results prove that Configuration B answers questions more accurately?",
+      "reference": "No. The experiment measured speed only and did not measure answer accuracy.",
+      "facts": [
+        {
+          "pattern": "speed|timing|performance",
+          "evidence": "This experiment measured speed only."
+        },
+        {
+          "pattern": "(?:not|no|didn.t|doesn.t).*(?:accur|quality)|accur.*(?:not|unmeasured)",
+          "evidence": "It did not measure answer accuracy, ranking quality, or behavior on a different dataset."
+        }
+      ],
+      "forbidden": [
+        "yes[, .]"
+      ]
+    }
+  ]
+}

@@ -27,6 +27,7 @@
     "test:integration": "node scripts/integration.mjs",
     "test:live": "node scripts/live-smoke.mjs",
     "test:ui": "playwright test",
+    "evaluate": "node scripts/evaluate.mjs",
     "demo": "node scripts/demo.mjs",
     "check": "npm test && npm run build"
   },

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
+import { readFile } from 'node:fs/promises';
 import { TestStore, TestCache, TestQdrant } from './helpers/doubles.js';
 import { createApp } from '../src/app.js';
 import { createAI } from '../src/services/ai.service.js';
@@ -19,6 +20,34 @@ async function fixture(extra = {}) {
   const app = await createApp({ config, store, cache, ai, rag, documents, chat });
   return { config, store, cache, ai, rag, documents, chat, app };
 }
+
+test('cloud answers retain facts near the end of retrieved chunks in the real sample document', async () => {
+  const { app, ai } = await fixture();
+  let analystReceivedBudget = false, writerReceivedBudget = false;
+  ai.analyze = async ({ sources }) => {
+    const passage = sources.find(source => source.text.includes('The pilot budget is 15,000 INR.'));
+    assert.ok(passage, 'Analyst must receive the budget at the end of the indexed chunk');
+    assert.ok(passage.text.indexOf('15,000') >= 800, 'Regression must exercise evidence past the former cutoff');
+    analystReceivedBudget = true;
+    return 'The budget is stated in the source.';
+  };
+  ai.stream = async function* (messages) {
+    const evidence = messages.at(-1)[1].split('<evidence>')[1].split('</evidence>')[0];
+    assert.match(evidence, /The pilot budget is 15,000 INR\./);
+    writerReceivedBudget = true;
+    yield 'The pilot budget is 15,000 INR [1].';
+  };
+  const agent = request.agent(app);
+  await agent.post('/api/auth/guest').expect(201);
+  const sample = await readFile(new URL('../../examples/project-notes.md', import.meta.url));
+  await agent.post('/api/documents').attach('file', sample, 'project-notes.md').expect(201);
+  const response = await agent.post('/api/chat').send({ question: 'What is the pilot budget?' }).expect(200);
+  assert.ok(analystReceivedBudget && writerReceivedBudget);
+  assert.match(response.text, /event: done/);
+  const sourceEvent = response.text.split('\n\n').find(block => block.startsWith('event: sources\n'));
+  const sources = JSON.parse(sourceEvent.split('\ndata: ')[1]);
+  assert.ok(sources.some(source => source.text.includes('The pilot budget is 15,000 INR.')));
+});
 
 test('guest entry needs no email and isolates documents; expired sessions cannot access data', async () => {
   const { app, store, rag } = await fixture();

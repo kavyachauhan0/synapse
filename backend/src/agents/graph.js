@@ -16,7 +16,9 @@ export function createAgentGraph({ rag, ai, emit, signal, config = {} }) {
       // Include a small amount of recent user context to resolve follow-up questions.
       const recent = state.history.filter(message => message.role === 'user').slice(-2).map(message => message.content.slice(0, 300)).join('\n');
       const search = createRetrievalTool(rag, { userId: state.userId, documents: state.documents, signal });
-      const sources = JSON.parse(await search.invoke({ query: `${recent}\n${state.question}`.trim() })).map(source => ({ ...source, text: source.text.slice(0, cloud ? 800 : 1000) }));
+      // Ingestion already bounds each chunk to 1,000 characters. Preserve it whole:
+      // clipping after retrieval can remove the exact fact the question asks about.
+      const sources = JSON.parse(await search.invoke({ query: `${recent}\n${state.question}`.trim() }));
       emit('sources', sources.map(({ id, documentId, name, page, text, score, citation }) => ({ id, documentId, name, page, text, score, citation })));
       emit('agent', { name: 'retriever', label: `Found ${sources.length} relevant passages`, status: 'complete' });
       return { sources };

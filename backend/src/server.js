@@ -23,4 +23,4 @@ try {
     clearTimeout(deadline); process.exit(0);
   };
   process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
-} catch (error) { console.error(`Synapse could not start: ${error.message}\nMongoDB, Redis, and Qdrant are required. Start Docker Desktop and run npm run infra:up, then npm run doctor.`); process.exit(1); }
+} catch (error) { console.error(`Synapse could not start: ${error.message}\nCheck the configured database/model connections. Run npm run doctor for connection diagnostics.`); process.exit(1); }

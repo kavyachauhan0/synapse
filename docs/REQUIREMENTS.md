@@ -18,7 +18,7 @@ The project was simplified for an interviewer-accessible Vercel demo while retai
 | AI tool calling | Graph-controlled retrieval and evidence-tool invocation; no autonomous browser/shell tools |
 | Streaming AI | SSE tokens, heartbeat, cancellation, source/agent events |
 | REST APIs | Auth/workspace, document, conversation, chat and health endpoints |
-| Docker | Local frontend/backend Dockerfiles and MongoDB/Redis/Qdrant Compose stack |
+| Docker | Earlier optional container setup removed from the Vercel-focused repository |
 | AWS deployment | Not implemented or claimed; Vercel is the requested deployment target |
 | Scalable folder structure | Frontend pages/components/store/services; backend agents/config/controllers/middleware/models/routes/services/utils |
 | Coding practices | Environment validation, scoped queries, bounded work, useful errors, unit/integration/browser checks |

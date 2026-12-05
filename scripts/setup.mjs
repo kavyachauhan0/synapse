@@ -28,4 +28,4 @@ else {
   await writeFile(envPath, template, { flag: 'wx' });
   console.log(`Created backend/.env with a random secret. Chat model: ${model}`);
 }
-console.log('Setup complete. Start Docker Desktop and Ollama, then run npm run infra:up, npm run doctor, and npm run dev.');
+console.log('Setup complete. Start the services configured in backend/.env and Ollama for local inference, then run npm run doctor and npm run dev.');

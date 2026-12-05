@@ -17,10 +17,6 @@
     "setup": "node scripts/setup.mjs",
     "doctor": "node scripts/doctor.mjs",
     "dev": "node scripts/require-services.mjs && concurrently -k -n api,web -c cyan,magenta \"npm run dev -w backend\" \"npm run dev -w frontend\"",
-    "infra:up": "node scripts/docker.mjs up -d --wait mongo redis qdrant",
-    "infra:down": "node scripts/docker.mjs stop mongo redis qdrant",
-    "up": "node scripts/docker.mjs up -d --build --wait",
-    "down": "node scripts/docker.mjs down",
     "build": "npm run build -w frontend",
     "start": "npm start -w backend",
     "test": "npm test -w backend",
@@ -28,7 +24,6 @@
     "test:live": "node scripts/live-smoke.mjs",
     "test:ui": "playwright test",
     "evaluate": "node scripts/evaluate.mjs",
-    "demo": "node scripts/demo.mjs",
     "check": "npm test && npm run build"
   },
   "devDependencies": {

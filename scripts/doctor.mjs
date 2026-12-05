@@ -3,7 +3,6 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readConfig } from '../backend/src/config/env.js';
 import { checkServices } from './services.mjs';
-import { checkDockerCompose } from './docker-cli.mjs';
 import { createAI } from '../backend/src/services/ai.service.js';
 
 let failed = false;
@@ -33,8 +32,6 @@ if (config.profile === 'cloud') {
     }
     console.log(`INFO Installed models: ${names.join(', ')}`);
   } catch { report(false, `Cannot reach Ollama at ${config.ollamaUrl}. Open Ollama or run ollama serve in another terminal.`); }
-  const docker = checkDockerCompose();
-  report(docker.ok, docker.message);
   console.log(`INFO Ollama inference configured for ${config.numGpu === 0 ? 'CPU' : 'GPU offload'}.`);
 }
 for (const check of await checkServices(config)) {
@@ -50,6 +47,6 @@ for (const base of new Set([`http://127.0.0.1:${config.port}`, 'http://localhost
     report(health.status === 'ready', `Running API at ${base}: ${health.status}`); foundAPI = true; break;
   } catch { /* Try the other supported application entry point. */ }
 }
-if (!foundAPI) console.log('INFO Application not started yet. Run npm.cmd run up (Docker, port 3000) or npm.cmd run dev (development, port 5173).');
+if (!foundAPI) console.log('INFO Application not started yet. Run npm.cmd run dev (development, port 5173).');
 console.log(`\n${failed ? 'Resolve the FIX items above.' : 'All required tool, database, and model checks passed.'}\n`);
 if (failed) process.exitCode = 1;

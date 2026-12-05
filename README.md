@@ -38,7 +38,6 @@ The model is not trained on uploaded files. Only passages explicitly cited in an
 | Redis | Answer caching |
 | JWT, HttpOnly cookies | Guest workspace sessions |
 | Vercel | Frontend and API hosting |
-| Docker Compose, Ollama | Optional local development |
 
 Cloud embeddings use `sentence-transformers/all-minilm-l6-v2`. The hosted app runs independently of the developer's laptop.
 
@@ -62,4 +61,4 @@ Up to **3 documents**, **2 MiB per file**, **25 PDF pages**, and **50,000 extrac
 - [Architecture and implementation](docs/ARCHITECTURE.md)
 - [Verification record](docs/VERIFICATION.md)
 
-For local development, use Node.js 24.x, Docker Compose, and Ollama. Configuration placeholders are in [`.env.cloud.example`](.env.cloud.example); keep real credentials out of Git.
+Configuration placeholders are in [`.env.cloud.example`](.env.cloud.example); keep real credentials out of Git. The public deployment uses managed services and needs no local containers.

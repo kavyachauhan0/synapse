@@ -4,12 +4,12 @@ Synapse has two profiles sharing the same Express API, React UI, MongoDB models,
 
 | Component | Public cloud profile | Local learning profile |
 | --- | --- | --- |
-| App hosting | Vercel static frontend + Node API function | Vite/Node or Docker Compose |
-| Application data | MongoDB Atlas | MongoDB container |
-| Vector search | Qdrant Cloud | Qdrant container |
+| App hosting | Vercel static frontend + Node API function | Vite/Node |
+| Application data | MongoDB Atlas | Configured MongoDB service |
+| Vector search | Qdrant Cloud | Configured Qdrant service |
 | Embeddings | Qdrant Cloud native MiniLM inference, 384 dimensions | Ollama `nomic-embed-text` |
 | Chat | Groq via LangChain; configured as `openai/gpt-oss-20b` | Ollama installed chat model via LangChain |
-| Cache | Redis Cloud, optional for availability | Redis container, required at startup |
+| Cache | Redis Cloud, optional for availability | Configured Redis service, required at startup |
 
 `VERCEL=1` selects cloud by default. `DEPLOYMENT_MODE` can select a profile explicitly. `backend/src/config/env.js` validates required values. The root `api/index.js` caches a lazy runtime promise within a warm function; unsuccessful startup is cleared so later requests can retry. MongoDB uses a small connection pool. `vercel.json` builds `frontend/dist`, routes `/api/*` to the function, and routes application pages to the SPA.
 

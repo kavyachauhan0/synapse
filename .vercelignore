@@ -1,0 +1,13 @@
+node_modules
+data
+artifacts
+test-results
+playwright-report
+.synapse-*
+backend/.env
+*.env
+.env
+.env.*
+backend/test
+e2e
+.git

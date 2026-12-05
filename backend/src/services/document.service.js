@@ -2,8 +2,19 @@ import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
-import { PDFParse } from 'pdf-parse';
 import { AppError, publicError } from '../utils/errors.js';
+
+let pdfRuntime;
+async function loadPDFRuntime() {
+  pdfRuntime ||= (async () => {
+    // Initialize native canvas globals before PDF.js, as required in serverless Node.
+    const { CanvasFactory, getData } = await import('pdf-parse/worker');
+    const { PDFParse } = await import('pdf-parse');
+    PDFParse.setWorker(getData());
+    return { PDFParse, CanvasFactory };
+  })().catch(error => { pdfRuntime = undefined; throw error; });
+  return pdfRuntime;
+}
 
 export async function splitText(text, size = 1000, overlap = 150) {
   const normalized = text.replace(/\r\n/g, '\n').replace(/\u0000/g, '').trim();
@@ -26,7 +37,8 @@ export class DocumentService {
   async extract(buffer, type) {
     if (type === 'pdf') {
       if (buffer.subarray(0, 5).toString() !== '%PDF-') throw new AppError(400, 'This file does not contain a valid PDF.');
-      const parser = new PDFParse({ data: new Uint8Array(buffer) });
+      const { PDFParse, CanvasFactory } = await loadPDFRuntime();
+      const parser = new PDFParse({ data: new Uint8Array(buffer), CanvasFactory });
       try {
         const info = await parser.getInfo();
         if (info.total > 25) throw new AppError(400, 'The demo accepts PDFs up to 25 pages.');

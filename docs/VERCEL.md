@@ -74,7 +74,7 @@ If the folder already has a repository or remote, use that existing repository i
 1. Open [Vercel](https://vercel.com/new), sign in, and choose **Add New → Project → Import Git Repository**.
 2. Select `synapse`.
 3. Keep **Root Directory** as the repository root (`.`), not `frontend` or `backend`.
-4. Use **Vite** as the framework. The included `vercel.json` sets build command `npm run build` and output directory `frontend/dist`. Keep the normal npm install step so workspace dependencies install together.
+4. Use **Vite** as the framework. The included `vercel.json` sets install command `node scripts/vercel-npm.mjs install`, build command `node scripts/vercel-npm.mjs build`, and output directory `frontend/dist`. If dashboard command overrides are enabled, use these same commands. The install step uses the lockfile and includes frontend development dependencies and native optional packages required by PDF processing.
 5. Choose **Node.js 24.x** in project settings. Use Fluid Compute; `api/index.js` is configured for a maximum 300-second function duration. The app imposes a shorter 240-second request timeout.
 6. Add these environment variables in Vercel for **Production**. Add them to Preview too only if you want preview deployments to access these databases.
 
@@ -113,5 +113,7 @@ Do not prefix these names with `VITE_`; they must stay on the server. Do not pas
 - Upload fails with an inference error: enable Qdrant cloud inference, confirm the free model name, and check cluster permissions/allowance.
 - AI allowance error: wait for the provider window to reset, check Groq's limits, and shorten the question/document. It is not a fake-answer fallback.
 - Redis missing: chat continues; the System screen shows uncached mode. Restore `REDIS_URL` and redeploy to restore caching.
+- Build warnings: Node is pinned to `24.x`; the exact locked esbuild version has its install script approved in `package.json`. The Vercel npm wrapper removes the unsupported `npm_config_cache_dir` setting before starting npm and preserves the supported cache setting. No blanket script approval is needed.
+- Native PDF startup errors: PDF/canvas loads only for PDF requests; Vercel explicitly includes the native canvas packages and worker assets. After pushing a packaging fix, redeploy the latest commit without reusing the build cache, then check readiness and upload an actual PDF.
 
 References: [Vercel Express support](https://vercel.com/docs/frameworks/backend/express), [function limits](https://vercel.com/docs/functions/limitations), [duration](https://vercel.com/docs/functions/configuring-functions/duration), [Qdrant native cloud inference](https://qdrant.tech/documentation/inference/cloud-inference/), [free embedding models](https://qdrant.tech/documentation/cloud/inference/), [Groq models](https://console.groq.com/docs/models), [Groq limits](https://console.groq.com/docs/rate-limits), [Atlas free-cluster limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), [Qdrant free-cluster lifecycle](https://qdrant.tech/documentation/cloud/create-cluster/).

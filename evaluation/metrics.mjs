@@ -1,4 +1,4 @@
-const normalize = text => String(text || '').normalize('NFKC').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+const normalize = text => String(text || '').normalize('NFKC').replace(/\\%/g, '%').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 const matches = (pattern, text) => new RegExp(pattern, 'i').test(normalize(text));
 const contains = (text, phrase) => normalize(text).includes(normalize(phrase));
 
@@ -63,12 +63,13 @@ export function renderReport(dataset, results, metadata) {
     `Generated: ${metadata.date}.`, '',
     `Chat model: **${metadata.chatModel || 'not initialized'}**. Embeddings: **${metadata.embedModel || 'not initialized'}**.`, '',
     `Benchmark version: ${dataset.version}. Planned questions: **${dataset.cases.length}**. Attempted: **${summary.attempted}**. Completed answers: **${summary.completed}**. Request failures: **${summary.errors}**.`, '',
-    `Samples: **${dataset.documents.length} documents** covering project plans, a handover, a travel policy, an invoice, a visitor guide, and experiment notes. Questions include lookups, paraphrases, comparisons, calculations, multiple-document questions, false premises, and missing information.`, '',
+    `Pipeline version: **${metadata.pipelineVersion || 'not recorded'}**. Response paths: **${results.filter(item => item.responseKind === 'generated').length} generated**, **${results.filter(item => item.responseKind === 'extracted').length} directly extracted**, **${results.filter(item => item.responseKind === 'not-found').length} not-found notices**.`, '',
+    `Samples: **${dataset.documents.length} documents** covering plans, policies, invoices, visitor information, experiments, a research-style paper, release notes, and operations guidance. Cases include lookups, paraphrases, calculations, multiple-document questions, section extraction, summaries, action items, follow-ups, conflicting values, and missing information.`, '',
     '## Simple summary', '', verdict, '',
     '| Metric | Result | What it means |', '| --- | --- | --- |',
     `| Reference-answer pass rate | ${percent(summary.accuracy)} | Questions whose answers contain every expected reference fact and avoid configured incorrect claims. Includes missing-information questions. |`,
     `| Evidence retrieval hit rate | ${percent(summary.retrieval)} | Answerable questions where the passages actually sent through the graph contain all required reference evidence. |`,
-    `| Average response time | ${seconds(summary.averageMs)} | Average time for retrieval, analysis, and answer generation. Caching is off; indexing and the pause between questions are excluded. Lower is faster. |`, '',
+    `| Average response time | ${seconds(summary.averageMs)} | Average workflow time across generated answers and direct extraction/not-found paths. Caching is off; indexing and inter-question pauses are excluded. Lower is faster. |`, '',
     `Missing-information checks: **${summary.completed ? `${summary.unknown.passed}/${summary.unknown.total}` : 'not measured'}** passed. The expected behavior is to acknowledge that a fact was not specified.`, '',
     '## How to explain these metrics in an interview', '',
     '- Answer pass rate: "I compared generated answers against known reference facts."',
@@ -94,7 +95,7 @@ export function renderReport(dataset, results, metadata) {
   if (metadata.cleanupError) lines.push('## Cleanup note', '', metadata.cleanupError, '');
   if (metadata.scoringNote) lines.push('Scoring note: ' + metadata.scoringNote, '');
   lines.push('', '## What this result does and does not show', '',
-    '- Real model calls and Qdrant retrieval were used; answers were not mocked. Caching and conversation history were off. This is not a deployment test.',
+    '- Generated answers use real Groq calls and ordinary search uses Qdrant plus keyword ranking. Section/page requests use saved extracted text; direct quotes and explicit missing-section notices do not call a model. Responses were not mocked. Caching is off; only designated follow-up cases receive fixture history. This is not a deployment test.',
     '- This is a small reference benchmark, not overall accuracy on every document. Matching checks known facts and configured wrong claims; it can miss subtle errors or reject valid paraphrases. It does not measure full faithfulness or citation correctness.',
     `- ${dataset.cases.filter(item => item.answerable === false).length} missing-information questions count toward answer scoring but not evidence retrieval, because they have no answer passage. Failed attempted requests count as failed checks; questions not attempted are Not run. No completed answers means Not measured.`,
     '- Full generated answers and source passages are saved locally in evaluation/runs/latest.json. Keep the dataset size and model name with any resume claim.', '');

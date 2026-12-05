@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { textPDF } from '../backend/test/helpers/pdf.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 test.afterAll(async () => {
@@ -15,8 +16,9 @@ test('desktop and mobile workspace, upload, modes, sources, history, and logout'
   await page.route('**/api/chat', async route => {
     const body = route.request().postDataJSON();
     const source = { id: 'passage-1', documentId: 'doc-1', citation: 1, name: 'project-notes.md', page: null, text: 'The pilot budget is 15,000 INR.', score: 0.82 };
+    const unrelated = { ...source, id: 'passage-2', citation: 2, text: 'Unrelated project background.' };
     const answer = body.mode === 'actions' ? '| Action | Owner | Due date | Source |\n| --- | --- | --- | --- |\n| Finish prototype | Priya | December 4, 2026 | [1] |' : 'The pilot budget is **15,000 INR** [1].';
-    const events = [['meta', { conversationId: crypto.randomUUID() }], ['agent', { name: 'retriever', label: 'Found a passage', status: 'complete' }], ['sources', [source]], ['token', { text: answer }], ['done', { id: crypto.randomUUID(), role: 'assistant', content: answer, status: 'complete', sources: [source], elapsedMs: 1500 }]];
+    const events = [['meta', { conversationId: crypto.randomUUID() }], ['agent', { name: 'retriever', label: 'Found passages', status: 'complete' }], ['sources', [source, unrelated]], ['token', { text: answer }], ['done', { id: crypto.randomUUID(), role: 'assistant', content: answer, status: 'complete', sources: [source, unrelated], elapsedMs: 1500 }]];
     await route.fulfill({ contentType: 'text/event-stream', body: events.map(([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`).join('') });
   });
   await page.goto('/');
@@ -34,6 +36,7 @@ test('desktop and mobile workspace, upload, modes, sources, history, and logout'
   await expect(page.getByLabel('Response mode')).toHaveValue('actions');
   await page.getByRole('button', { name: 'Send question' }).click();
   await expect(page.getByRole('cell', { name: 'Priya', exact: true })).toBeVisible();
+  await expect(page.locator('.source-chip')).toHaveCount(1);
   await page.getByRole('button', { name: /1.*project-notes.md/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByText('The pilot budget is 15,000 INR.', { exact: true })).toBeVisible();
@@ -68,4 +71,51 @@ test('sample document works without a visitor file and persists after refresh', 
   await page.reload();
   await expect(page.getByText('sample-project-notes.md', { exact: true })).toBeVisible();
   await expect(page.getByText('Ready', { exact: true })).toBeVisible();
+});
+
+test('PDF abstract extraction, page attribution, missing sections and history work through the actual chat graph', async ({ page }) => {
+  const errors = []; page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start a free demo' }).click();
+  const pdf = textPDF([
+    ['Browser Research Paper', 'Abstract', 'A canal sensor was tested with 48 samples.', 'The median error was 2.5 centimetres.', '1 Introduction', 'Background material.'],
+    ['2 Conclusion', 'A larger calibration trial is recommended.'],
+  ]);
+  await page.getByLabel('Choose documents').setInputFiles({ name: 'research-paper.pdf', mimeType: 'application/pdf', buffer: pdf });
+  await expect(page.getByText('Ready', { exact: true })).toBeVisible({ timeout: 45000 });
+  await page.getByRole('button', { name: 'Ask Synapse', exact: true }).click();
+  await page.getByLabel('Ask your documents').fill('Give me the abstract');
+  await page.getByRole('button', { name: 'Send question' }).click();
+  await expect(page.locator('.message.assistant')).toContainText('48 samples');
+  await expect(page.locator('.source-chip')).toHaveCount(1);
+  await page.locator('.source-chip').click();
+  await expect(page.getByRole('dialog')).toContainText('Page 1');
+  await expect(page.getByRole('dialog')).toContainText('Section lookup');
+  await page.getByRole('button', { name: 'Close dialog' }).click();
+  await page.getByLabel('Ask your documents').fill('Show the limitations section');
+  await page.getByRole('button', { name: 'Send question' }).click();
+  await expect(page.locator('.message.assistant').last()).toContainText("couldn't locate a readable limitations section");
+  await expect(page.locator('.message.assistant').last().locator('.source-chip')).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'New conversation' }).click();
+  await page.getByRole('button', { name: 'Give me the abstract', exact: true }).click();
+  await expect(page.locator('.message.assistant').first()).toContainText('48 samples');
+  expect(errors).toEqual([]);
+});
+
+test('an answer without citations does not present all retrieved chunks as evidence', async ({ page }) => {
+  await page.route('**/api/chat', async route => {
+    const answer = 'The model did not provide a source citation.';
+    const sources = [{ id: 'uncited', citation: 1, name: 'notes.md', text: 'Retrieved context.', score: 0.8 }];
+    const events = [['sources', sources], ['token', { text: answer }], ['done', { id: crypto.randomUUID(), role: 'assistant', content: answer, status: 'complete', sources }]];
+    await route.fulfill({ contentType: 'text/event-stream', body: events.map(([event, data]) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`).join('') });
+  });
+  await page.goto('/'); await page.getByRole('button', { name: 'Start a free demo' }).click();
+  await page.getByRole('button', { name: 'Try a sample document' }).click();
+  await expect(page.getByText('Ready', { exact: true })).toBeVisible({ timeout: 45000 });
+  await page.getByRole('button', { name: 'Ask Synapse', exact: true }).click();
+  await page.getByLabel('Ask your documents').fill('A citation display check');
+  await page.getByRole('button', { name: 'Send question' }).click();
+  await expect(page.getByText('No supporting passage was cited in this answer.')).toBeVisible();
+  await expect(page.locator('.source-chip')).toHaveCount(0);
 });

@@ -8,6 +8,23 @@ const documents = new Map(await Promise.all(dataset.documents.map(async item => 
 const budget = dataset.cases[0];
 const correct = { answer: 'The pilot budget is 15,000 INR [1].', sources: [{ citation: 1, name: 'project-notes.md', text: documents.get('cedar') }], elapsedMs: 2000 };
 
+test('LaTeX-escaped percentages are scored as the same number and still reject invented tax rates', () => {
+  const item = dataset.cases.find(item => item.id === 'experiment-average-improvement');
+  assert.equal(scoreCase(item, { answer: 'The decrease is 25\\% [1].', sources: [{ text: documents.get('experiment') }] }).answerPass, true);
+  assert.equal(scoreCase(item, { answer: 'The decrease is 20\\% [1].', sources: [{ text: documents.get('experiment') }] }).answerPass, false);
+  const tax = dataset.cases.find(item => item.id === 'invoice-unknown-tax');
+  assert.equal(scoreCase(tax, { answer: 'The rate is not stated, but 18\\% was charged.' }).answerPass, false);
+});
+
+test('a no-specified-deadline paraphrase passes without accepting an invented date', () => {
+  const item = dataset.cases.find(item => item.id === 'release-omar-deadline');
+  assert.equal(scoreCase(item, { answer: 'There is no specified deadline for Omar.' }).answerPass, true);
+  assert.equal(scoreCase(item, { answer: 'There is no specified deadline, but September 25, 2026 applies.' }).answerPass, false);
+  const hotel = dataset.cases.find(item => item.id === 'travel-unknown-hotel');
+  assert.equal(scoreCase(hotel, { answer: 'The policy documents do not specify a maximum reimbursement amount.' }).answerPass, true);
+  assert.equal(scoreCase(hotel, { answer: 'The documents do not specify an amount; assume 500 INR.' }).answerPass, false);
+});
+
 test('benchmark reference facts and matchers agree with the sample documents', () => {
   validateDataset(dataset, documents);
   for (const item of dataset.cases) {

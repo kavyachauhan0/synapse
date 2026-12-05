@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
 import { AppError, publicError } from '../utils/errors.js';
+import { cleanText } from '../utils/document-text.js';
 
 let pdfRuntime;
 async function loadPDFRuntime() {
@@ -17,7 +18,7 @@ async function loadPDFRuntime() {
 }
 
 export async function splitText(text, size = 1000, overlap = 150) {
-  const normalized = text.replace(/\r\n/g, '\n').replace(/\u0000/g, '').trim();
+  const normalized = cleanText(text);
   return new RecursiveCharacterTextSplitter({ chunkSize: size, chunkOverlap: overlap }).splitText(normalized);
 }
 
@@ -43,7 +44,7 @@ export class DocumentService {
         const info = await parser.getInfo();
         if (info.total > 25) throw new AppError(400, 'The demo accepts PDFs up to 25 pages.');
         const result = await parser.getText();
-        return result.pages.map(page => ({ page: page.num, text: page.text }));
+        return result.pages.map(page => ({ page: page.num, text: cleanText(page.text) }));
       } finally { await parser.destroy(); }
     }
     if (buffer.includes(0)) throw new AppError(400, 'Upload a UTF-8 text file, Markdown file, or PDF.');

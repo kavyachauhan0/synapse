@@ -4,6 +4,8 @@ import { Document } from '@langchain/core/documents';
 import { Embeddings } from '@langchain/core/embeddings';
 import { createHash } from 'node:crypto';
 import { AppError } from '../utils/errors.js';
+import { questionPlan } from '../utils/document-text.js';
+import { mentionedDocuments, textChunks, sectionSources, pageSources, overviewSources, keywordRanking, fuseSources } from './retrieval.js';
 
 class SynapseEmbeddings extends Embeddings {
   constructor(ai, signal) { super({ maxConcurrency: 1 }); this.ai = ai; this.signal = signal; }
@@ -82,16 +84,30 @@ export class RagService {
       ] } });
     }
   }
-  async retrieve(query, userId, documents, signal, k = this.config.profile === 'cloud' ? 4 : 6) {
+  async retrieve(query, userId, documents, signal, k = 6, options = {}) {
+    documents = documents.filter(doc => !doc.userId || doc.userId === userId);
     if (!documents.length) return [];
     if (documents.some(doc => doc.embeddingModel !== this.config.embedModel)) throw new AppError(409, 'The embedding model changed. Re-index your documents before asking questions.');
-    const matches = await this.vectorStore(signal).similaritySearchWithScore(query, k, { must: [
+    const question = options.question || query;
+    const plan = questionPlan(question, options.mode);
+    documents = mentionedDocuments(question, documents);
+    if (plan.kind === 'section') {
+      const sections = await sectionSources(documents, plan, signal);
+      if (sections.length || plan.direct) return sections;
+      // A conceptual question can mention "methods" without asking for a labeled
+      // Methods section. Keep ordinary search available when that heading is absent.
+    }
+    if (plan.kind === 'page') return pageSources(documents, plan);
+    const chunks = await textChunks(documents, signal);
+    if (plan.kind === 'overview' || plan.kind === 'actions') return overviewSources(chunks, documents, plan.kind);
+    const matches = await this.vectorStore(signal).similaritySearchWithScore(query, Math.max(k, 12), { must: [
       { key: 'metadata.userId', match: { value: userId } },
       { key: 'metadata.documentId', match: { any: documents.map(doc => doc.id) } },
     ] });
-    return matches.filter(([, score]) => score >= 0.15).map(([doc, score], index) => ({
-      ...doc.metadata, id: doc.id, text: doc.pageContent, score, citation: index + 1,
+    const semantic = matches.filter(([, score]) => score >= 0.15).map(([doc, score]) => ({
+      ...doc.metadata, id: doc.id, text: doc.pageContent, score, retrieval: 'semantic',
     }));
+    return fuseSources(semantic, keywordRanking(query, chunks), k);
   }
   async ping() { await this.client.getCollections(); return true; }
 }

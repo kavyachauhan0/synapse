@@ -4,7 +4,9 @@ import { createServer } from 'vite';
 import { createServiceFixture } from '../backend/test/helpers/service-fixture.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const fixture = await createServiceFixture({ label: 'browser' });
+const isolated = process.env.SYNAPSE_UI_ISOLATED === '1';
+console.log(isolated ? 'Browser QA: explicit isolated test doubles; this does not measure provider/database integration.' : 'Browser QA: real local databases and ingestion.');
+const fixture = isolated ? await (await import('../backend/test/helpers/browser-fixture.js')).createBrowserFixture() : await createServiceFixture({ label: 'browser' });
 const { app } = fixture;
 app.post('/__e2e_cleanup', async (_req, res) => {
   await fixture.cleanup();

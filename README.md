@@ -2,7 +2,7 @@
 
 **An AI assistant for your documents.**
 
-Upload a document, ask questions, and get answers with links to the relevant source passages. Synapse uses Retrieval-Augmented Generation (RAG) to help you find information without reading an entire document manually.
+Upload a document, ask questions, and inspect the passages behind each answer. Synapse uses Retrieval-Augmented Generation (RAG) to help you find information without reading an entire document manually.
 
 **[Try the live demo](https://synapse-blond-three.vercel.app/)** — no signup or installation needed.
 
@@ -11,59 +11,55 @@ Upload a document, ask questions, and get answers with links to the relevant sou
 ## Features
 
 - Upload PDF, TXT, and Markdown documents.
-- Ask questions across selected documents, create focused summaries, or extract action items.
-- Inspect only the passages cited in an answer, including PDF page references.
-- See responses stream in real time and revisit conversation history.
-- Use a separate guest workspace with document management and cached answers.
+- Ask questions, create focused summaries, and extract action items.
+- Show sections such as an abstract or conclusion, or text from a specific PDF page.
+- Inspect cited passages with document names and PDF page references.
+- Stream answers, revisit chat history, and manage a separate guest workspace.
 
 ## How it works
 
-1. **Process:** extract document text and split it into smaller, overlapping chunks.
-2. **Store:** create embeddings and store them in Qdrant for semantic search.
-3. **Retrieve:** find passages relevant to your question within your selected documents.
-4. **Answer:** a LangGraph workflow retrieves and analyzes the evidence, then streams an answer with citations using Groq.
+1. **Process:** extract text, clean common PDF artifacts, and split it into overlapping chunks.
+2. **Index:** create embeddings and store searchable passages in Qdrant; save document text and chat history in MongoDB.
+3. **Retrieve:** combine semantic and keyword search for questions, use headings for section requests, or select representative text for summaries.
+4. **Respond:** LangGraph coordinates evidence analysis and answer generation through Groq. Requests to show a section return its extracted text directly. Redis caches repeated answers.
 
-The model receives retrieved passages as context; it is not trained on uploaded files. A citation opens the full passage for context, but does not guarantee that every claim is correct.
+The model is not trained on uploaded files. Only passages explicitly cited in an answer appear as source chips. Citations make the context inspectable; they do not guarantee correctness.
 
 ## Tech stack
 
-| Technology | Used for |
+| Technology | Role |
 | --- | --- |
 | React, Vite, Redux Toolkit | Frontend and application state |
-| Node.js, Express | Backend REST API, uploads, and response streaming |
-| MongoDB Atlas, Mongoose | Workspaces, document text, and chat history |
-| Qdrant Cloud | Embeddings, vector storage, and semantic search |
-| LangChain, LangGraph | RAG tools and the retrieve, analyze, answer workflow |
-| Groq | Hosted answer generation with `openai/gpt-oss-20b` |
-| Redis | Caching repeated answers |
+| Node.js, Express | REST API, uploads, and streaming |
+| MongoDB Atlas, Mongoose | Workspaces, document text, and history |
+| Qdrant Cloud | Embeddings and semantic vector search |
+| LangChain, LangGraph | RAG tools and workflow orchestration |
+| Groq | Hosted generation with `openai/gpt-oss-20b` |
+| Redis | Answer caching |
 | JWT, HttpOnly cookies | Guest workspace sessions |
-| Vercel | Hosting the frontend and API |
-| Docker Compose, Ollama | Optional local development with local services and models |
+| Vercel | Frontend and API hosting |
+| Docker Compose, Ollama | Optional local development |
 
-Cloud embeddings use `sentence-transformers/all-minilm-l6-v2` through Qdrant inference. The hosted demo runs independently of the developer's laptop.
+Cloud embeddings use `sentence-transformers/all-minilm-l6-v2`. The hosted app runs independently of the developer's laptop.
 
 ## Evaluation
 
-Tested on **24 questions across 7 sample documents**, covering facts, comparisons, calculations, questions combining documents, and missing information.
+The benchmark contains **50 questions across 10 sample documents**, including facts, calculations, sections, summaries, action items, follow-ups, and missing information. It measures three things:
 
-| Metric | Result |
-| --- | --- |
-| Reference-answer pass rate | **100% (24/24)** |
-| Required-evidence retrieval hit rate | **100% (20/20 answerable questions)** |
-| Average response time, without caching | **4.76 seconds** |
+- **Reference-answer pass rate:** does the response include the expected facts?
+- **Required-evidence hit rate:** did retrieval supply the passages needed to answer?
+- **Average response time:** how long did the uncached workflow take?
 
-Measured on December 5, 2026, before the latest citation update. Answer checks match expected facts; retrieval checks whether the required evidence reached the model. These scores do not measure citation correctness or guarantee accuracy on other documents.
+See the [latest results](evaluation/RESULTS.md) and [evaluation instructions](evaluation/README.md). Generated answers use real providers; direct quotations are recorded separately. These reference checks do not establish general accuracy or full citation correctness. The earlier 24-question result is preserved as an [archived baseline](evaluation/BASELINE.md).
 
-See the [full results](evaluation/RESULTS.md) and [evaluation instructions](evaluation/README.md). With dependencies and private cloud credentials configured, run `npm run evaluate` to generate a new report.
+With dependencies and private cloud credentials configured, run `npm run evaluate`. Software checks are separate: `npm run check` runs the automated tests and production build.
 
-## Demo limits
+## Limits and setup
 
-Up to **3 documents per workspace**, **2 MiB per file**, **25 PDF pages**, and **50,000 extracted characters per file**. Guest access lasts 24 hours. Scanned PDFs need OCR first, summaries cover retrieved passages, and hosted services have usage limits. Always verify important answers against the sources.
+Up to **3 documents**, **2 MiB per file**, **25 PDF pages**, and **50,000 extracted characters per file**. Guest access lasts 24 hours. Scanned PDFs need OCR first. Section detection and summary coverage are bounded; hosted services have usage limits.
 
-## Setup and technical details
-
-- [Deploy on Vercel](docs/VERCEL.md)
+- [Deployment instructions](docs/VERCEL.md)
 - [Architecture and implementation](docs/ARCHITECTURE.md)
-- [Demo walkthrough](docs/DEMO.md)
+- [Verification record](docs/VERIFICATION.md)
 
-For local development, use Node.js 24.x, Docker Compose, and Ollama. Cloud configuration placeholders are in [`.env.cloud.example`](.env.cloud.example); keep real credentials out of Git.
+For local development, use Node.js 24.x, Docker Compose, and Ollama. Configuration placeholders are in [`.env.cloud.example`](.env.cloud.example); keep real credentials out of Git.

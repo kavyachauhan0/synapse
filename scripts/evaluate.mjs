@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const dataset = JSON.parse(await readFile(path.join(root, 'evaluation/cases.json'), 'utf8'));
 const delayMs = 12000;
 const results = [];
-const metadata = { date: new Date().toISOString(), cache: false, datasetVersion: dataset.version };
+const metadata = { date: new Date().toISOString(), cache: false, datasetVersion: dataset.version, pipelineVersion: 8 };
 const prefix = `synapse_eval_${randomBytes(8).toString('hex')}`;
 let rag, expectedCollection, cleanupError;
 
@@ -38,10 +38,10 @@ try {
   const userId = randomUUID(), indexed = new Map(), chunks = [];
   for (const document of dataset.documents) {
     const id = randomUUID(), name = path.basename(document.file);
-    indexed.set(document.id, { id, name, embeddingModel: config.embedModel, status: 'ready' });
+    indexed.set(document.id, { id, userId, name, embeddingModel: config.embedModel, status: 'ready', pagesContent: [{ page: null, text: documents.get(document.id) }] });
     for (const text of await splitText(documents.get(document.id))) chunks.push({ id: randomUUID(), userId, documentId: id, name, page: null, text });
   }
-  console.log(`Evaluating real ${config.chatModel} with ${config.embedModel}. No response cache or LLM judge.`);
+  console.log(`Evaluating ${config.chatModel} with ${config.embedModel}, hybrid/section retrieval, and direct section extraction. No response cache or LLM judge.`);
   console.log(`Indexing ${chunks.length} passages from ${documents.size} sample documents in an isolated collection.`);
   await rag.index(chunks, undefined, AbortSignal.timeout(180000));
   const selected = dataset.cases;
@@ -55,7 +55,8 @@ try {
         if (event === 'sources') result.sources = data;
         if (event === 'token') result.answer += data.text;
       } });
-      await graph.invoke({ question: item.question, mode: 'qa', userId, documents: item.documents.map(id => indexed.get(id)), history: [] }, { signal });
+      const output = await graph.invoke({ question: item.question, mode: item.mode || 'qa', userId, documents: item.documents.map(id => indexed.get(id)), history: item.history || [] }, { signal });
+      result.responseKind = output.sources.length ? output.sources.every(source => source.directQuote) ? 'extracted' : 'generated' : 'not-found';
       if (!result.answer.trim()) throw new Error('The model returned an empty answer.');
     } catch (error) {
       result.error = error.message === 'The model returned an empty answer.' ? error.message : publicError(error);

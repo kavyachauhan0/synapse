@@ -30,7 +30,7 @@ export function readConfig() {
     dataDir: path.resolve(backendDir, process.env.DATA_DIR || '../data'),
     mode: 'services', secret, secureCookie: serverless || process.env.COOKIE_SECURE === 'true',
     ollamaUrl: process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434',
-    chatModel: profile === 'cloud' ? (process.env.GROQ_MODEL || 'llama-3.1-8b-instant') : (process.env.CHAT_MODEL || 'llama3.2:latest'),
+    chatModel: profile === 'cloud' ? (process.env.GROQ_MODEL || 'openai/gpt-oss-20b') : (process.env.CHAT_MODEL || 'llama3.2:latest'),
     embedModel: profile === 'cloud' ? cloudEmbedModel : (process.env.EMBED_MODEL || 'nomic-embed-text'),
     embeddingProvider: profile === 'cloud' ? 'qdrant' : 'ollama',
     groqApiKey: process.env.GROQ_API_KEY,

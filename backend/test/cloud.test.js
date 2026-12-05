@@ -84,7 +84,7 @@ test('cloud inference inserts text/model objects, uses 384 dimensions and keeps 
   const query = rag.client.requests.find(item => item.operation === 'query');
   assert.deepEqual(query.query, { text: 'Budget?', model: config.embedModel });
   assert.equal(query.filter.must[0].match.value, 'alice');
-  assert.equal(query.limit, 4);
+  assert.equal(query.limit, 12);
   assert.deepEqual(await rag.retrieve('Budget?', 'bob', [{ id: 'doc', embeddingModel: config.embedModel }]), []);
 });
 

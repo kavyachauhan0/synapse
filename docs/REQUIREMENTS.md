@@ -6,10 +6,10 @@ The project was simplified for an interviewer-accessible Vercel demo while retai
 | --- | --- |
 | MERN | MongoDB/Mongoose, Express, React, Node.js 24 |
 | Production-ready microservices architecture | Modular backend with services/controllers/routes; managed external services. Not independent application microservices or a production certification. |
-| Multi-agent AI | Three LangGraph specialist nodes; two model calls per generated answer |
+| Multi-agent AI | Three LangGraph specialist nodes; two model calls per generated answer; direct section/page quotes skip generation |
 | LangGraph | Compiled retriever → analyst → reasoner graph with streamed node status |
 | LangChain | Tool interfaces, analyst agent, prompts/models, Documents, splitter, vector-store adapter |
-| RAG | Chunking, embeddings, Qdrant retrieval, ownership filters, source excerpts |
+| RAG | Chunking, embeddings, semantic + keyword rank fusion, section/page lookup, ownership filters and cited passages |
 | Qdrant | Actual hosted/local vector database; cloud native free embedding model |
 | Redis | Actual answer caching with scoped keys/TTL; optional failure behavior in cloud |
 | Redux Toolkit | Workspace, library selection, chat/token state |
@@ -24,4 +24,4 @@ The project was simplified for an interviewer-accessible Vercel demo while retai
 | Coding practices | Environment validation, scoped queries, bounded work, useful errors, unit/integration/browser checks |
 | Complete frontend + backend | Responsive UI and working Express API; real hosted end-to-end verification follows account setup |
 
-Ollama remains the local model provider. It is intentionally replaced by hosted Groq chat and Qdrant embeddings in cloud mode so the public demo works while the developer's laptop is closed. There is no fake AI response mode in the product, SQLite substitute, or in-process vector database. Test doubles are limited to test helpers; the browser test intercepts answers only for deterministic UI verification.
+Ollama remains the local model provider. It is replaced by hosted Groq chat and Qdrant embeddings in cloud mode so the public demo works while the developer's laptop is closed. There is no fake AI response mode, SQLite substitute, or in-process vector database in the product. Test doubles are confined to test helpers. Browser checks have explicit isolated and real-service modes; controlled answers do not establish model quality. Section/page quotation is actual extracted document text, not a canned AI answer.

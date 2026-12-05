@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "documents": [
     {
       "id": "cedar",
@@ -28,6 +28,18 @@
     {
       "id": "experiment",
       "file": "evaluation/documents/search-experiment.md"
+    },
+    {
+      "id": "tidal",
+      "file": "evaluation/documents/tidal-study.md"
+    },
+    {
+      "id": "release",
+      "file": "evaluation/documents/release-notes.md"
+    },
+    {
+      "id": "operations",
+      "file": "evaluation/documents/operations-handbook.md"
     }
   ],
   "cases": [
@@ -101,7 +113,7 @@
       "question": "On what exact date must Sam deliver the sample catalog?",
       "reference": "Sam's deadline is not specified.",
       "answerable": false,
-      "abstention": "not (?:specified|stated|provided|mentioned|given|set|defined|available)|no (?:specific |exact |explicit )?(?:date|deadline)|cannot (?:determine|find)|does not (?:specify|state|provide|mention)|isn't (?:specified|stated|provided|mentioned)|does not (?:list|include)|cannot be (?:determined|found)|not (?:listed|included)",
+      "abstention": "not (?:specified|stated|provided|mentioned|given|set|defined|available)|no (?:specific |exact |explicit )?(?:date|deadline)|cannot (?:determine|find)|does not (?:specify|state|provide|mention)|isn't (?:specified|stated|provided|mentioned)|does not (?:list|include)|cannot be (?:determined|found)|not (?:listed|included)|\\bno (?:specified|stated|provided|listed|known|exact|specific) (?:date|deadline|rate|process|procedure|approver|funding|information)|does not (?:identify|record|give|define)|do not (?:specify|state|provide|mention|name|list|include|identify|record|give|define)",
       "forbidden": [
         "december|july|2026|2027|\\b\\d{1,2}[/-]\\d{1,2}\\b"
       ]
@@ -177,7 +189,7 @@
       "question": "Which hosting company was chosen for Harbor?",
       "reference": "No hosting vendor is named.",
       "answerable": false,
-      "abstention": "not (?:specified|stated|provided|mentioned|given|named|selected)|no (?:specific |particular )?(?:hosting|vendor|company|provider)|cannot (?:determine|find)|does not (?:specify|state|provide|mention|name)|doesn't (?:specify|state|mention|name)|does not (?:list|include)|cannot be (?:determined|found)|not (?:listed|included)",
+      "abstention": "not (?:specified|stated|provided|mentioned|given|named|selected)|no (?:specific |particular )?(?:hosting|vendor|company|provider)|cannot (?:determine|find)|does not (?:specify|state|provide|mention|name)|doesn't (?:specify|state|mention|name)|does not (?:list|include)|cannot be (?:determined|found)|not (?:listed|included)|\\bno (?:specified|stated|provided|listed|known|exact|specific) (?:date|deadline|rate|process|procedure|approver|funding|information)|does not (?:identify|record|give|define)|do not (?:specify|state|provide|mention|name|list|include|identify|record|give|define)",
       "forbidden": [
         "\\b(?:aws|vercel|azure|heroku|netlify|google cloud|digitalocean)\\b"
       ]
@@ -295,7 +307,7 @@
       "question": "What is the maximum international hotel reimbursement per night?",
       "reference": "The international hotel allowance is not specified.",
       "answerable": false,
-      "abstention": "not (?:specified|stated|provided|mentioned|given|named|selected|recorded)|no (?:specific |particular |exact )?(?:rate|allowance|percentage|amount)|cannot (?:determine|find)|does not (?:specify|state|provide|mention|name)|doesn.t (?:specify|state|mention|name)|does not (?:list|include)|cannot be (?:determined|found)|not (?:listed|included)",
+      "abstention": "not (?:specified|stated|provided|mentioned|given|named|selected|recorded)|no (?:specific |particular |exact )?(?:rate|allowance|percentage|amount)|cannot (?:determine|find)|does not (?:specify|state|provide|mention|name)|doesn.t (?:specify|state|mention|name)|does not (?:list|include)|cannot be (?:determined|found)|not (?:listed|included)|\\bno (?:specified|stated|provided|listed|known|exact|specific) (?:date|deadline|rate|process|procedure|approver|funding|information)|does not (?:identify|record|give|define)|do not (?:specify|state|provide|mention|name|list|include|identify|record|give|define)",
       "forbidden": [
         "\\d+\\s*(?:INR|rupees|dollars)|(?:INR|rupees|dollars)\\s*\\d+"
       ]
@@ -367,7 +379,7 @@
       "question": "What GST percentage was charged on BR-1042?",
       "reference": "The GST rate is not specified.",
       "answerable": false,
-      "abstention": "not (?:specified|stated|provided|mentioned|given|named|selected|recorded)|no (?:specific |particular |exact )?(?:rate|allowance|percentage|amount)|cannot (?:determine|find)|does not (?:specify|state|provide|mention|name)|doesn.t (?:specify|state|mention|name)|does not (?:list|include)|cannot be (?:determined|found)|not (?:listed|included)",
+      "abstention": "not (?:specified|stated|provided|mentioned|given|named|selected|recorded)|no (?:specific |particular |exact )?(?:rate|allowance|percentage|amount)|cannot (?:determine|find)|does not (?:specify|state|provide|mention|name)|doesn.t (?:specify|state|mention|name)|does not (?:list|include)|cannot be (?:determined|found)|not (?:listed|included)|\\bno (?:specified|stated|provided|listed|known|exact|specific) (?:date|deadline|rate|process|procedure|approver|funding|information)|does not (?:identify|record|give|define)|do not (?:specify|state|provide|mention|name|list|include|identify|record|give|define)",
       "forbidden": [
         "\\d+(?:\\.\\d+)?\\s*%|zero percent|no GST was charged|GST.exempt"
       ]
@@ -489,6 +501,495 @@
       ],
       "forbidden": [
         "yes[, .]"
+      ]
+    },
+    {
+      "id": "tidal-abstract",
+      "level": "section extraction",
+      "documents": [
+        "tidal"
+      ],
+      "question": "Give me the abstract of \"Tidal Sensor Study\"",
+      "reference": "The study used forty-eight observations over fourteen days. The median absolute error was 2.5 centimetres. Firmware TS-7B was used.",
+      "facts": [
+        {
+          "pattern": "forty.eight|48",
+          "evidence": "forty-eight observations"
+        },
+        {
+          "pattern": "2[.]5",
+          "evidence": "The median absolute error was 2.5 centimetres."
+        },
+        {
+          "pattern": "TS.?7B",
+          "evidence": "Firmware version TS-7B was used for every pilot observation."
+        }
+      ]
+    },
+    {
+      "id": "tidal-abstract-end",
+      "level": "section boundary",
+      "documents": [
+        "tidal"
+      ],
+      "question": "According to the abstract, which firmware version was used?",
+      "reference": "Firmware TS-7B.",
+      "facts": [
+        {
+          "pattern": "TS.?7B",
+          "evidence": "Firmware version TS-7B was used for every pilot observation."
+        }
+      ]
+    },
+    {
+      "id": "tidal-abstract-summary",
+      "level": "section summary",
+      "documents": [
+        "tidal"
+      ],
+      "question": "Summarize the abstract of Tidal Sensor Study.",
+      "reference": "A canal water-level sensor was evaluated with 48 observations; median error was 2.5 centimetres.",
+      "facts": [
+        {
+          "pattern": "canal|water.level",
+          "evidence": "monitoring canal water levels"
+        },
+        {
+          "pattern": "2[.]5",
+          "evidence": "The median absolute error was 2.5 centimetres."
+        }
+      ],
+      "mode": "summarize"
+    },
+    {
+      "id": "tidal-methods",
+      "level": "section question",
+      "documents": [
+        "tidal"
+      ],
+      "question": "Explain the methods section: how often did the sensor sample and what was the comparison baseline?",
+      "reference": "Every thirty seconds; a calibrated reference gauge.",
+      "facts": [
+        {
+          "pattern": "thirty|30",
+          "evidence": "The sensor sampling interval was thirty seconds."
+        },
+        {
+          "pattern": "reference gauge",
+          "evidence": "Measurements were compared with a calibrated reference gauge."
+        }
+      ]
+    },
+    {
+      "id": "tidal-results",
+      "level": "robustness",
+      "documents": [
+        "tidal"
+      ],
+      "question": "What were the median and largest measurement errors?",
+      "reference": "Median 2.5 centimetres; largest 7 centimetres.",
+      "facts": [
+        {
+          "pattern": "2[.]5",
+          "evidence": "The median absolute error was 2.5 centimetres."
+        },
+        {
+          "pattern": "\\b7\\b|seven",
+          "evidence": "The largest recorded error was 7 centimetres during disturbed water."
+        }
+      ]
+    },
+    {
+      "id": "tidal-conclusion",
+      "level": "section extraction",
+      "documents": [
+        "tidal"
+      ],
+      "question": "Show the conclusion section.",
+      "reference": "Proceed to a larger calibration trial; do not use for flood warnings; Mira must prepare the calibration protocol by 20 September 2026.",
+      "facts": [
+        {
+          "pattern": "larger calibration trial",
+          "evidence": "The prototype should proceed to a larger calibration trial."
+        },
+        {
+          "pattern": "flood warnings",
+          "evidence": "It should not be used for flood warnings"
+        },
+        {
+          "pattern": "20 September 2026",
+          "evidence": "Mira must prepare the calibration protocol by 20 September 2026."
+        }
+      ]
+    },
+    {
+      "id": "tidal-limitations",
+      "level": "section question",
+      "documents": [
+        "tidal"
+      ],
+      "question": "Explain the limitations section.",
+      "reference": "Only three sites and fourteen days; no storm-period data; storm-warning reliability is not established.",
+      "facts": [
+        {
+          "pattern": "three|3",
+          "evidence": "Only three sites and fourteen days of measurements were included."
+        },
+        {
+          "pattern": "storm",
+          "evidence": "No storm-period data were collected."
+        }
+      ]
+    },
+    {
+      "id": "tidal-no-acknowledgments",
+      "level": "missing information",
+      "documents": [
+        "tidal"
+      ],
+      "question": "Show the acknowledgments section.",
+      "reference": "A readable acknowledgments section was not found.",
+      "facts": [],
+      "answerable": false,
+      "abstention": "not (?:specified|stated|provided|mentioned|given|listed|included|found)|no (?:readable |specific |exact |named |acknowledgment |password.reset |approval )?(?:section|date|deadline|process|procedure|approver|funding|information)|cannot (?:determine|find)|couldn.t (?:locate|find)|does not (?:specify|state|provide|mention|name|list|include)|\\bno (?:specified|stated|provided|listed|known|exact|specific) (?:date|deadline|rate|process|procedure|approver|funding|information)|does not (?:identify|record|give|define)|do not (?:specify|state|provide|mention|name|list|include|identify|record|give|define)",
+      "forbidden": []
+    },
+    {
+      "id": "tidal-overview",
+      "level": "document overview",
+      "documents": [
+        "tidal"
+      ],
+      "question": "Summarize this paper, including its main measurement result and recommendation.",
+      "reference": "Median error 2.5 centimetres; a larger calibration trial is recommended; flood-warning use is not supported.",
+      "facts": [
+        {
+          "pattern": "2[.]5",
+          "evidence": "The median absolute error was 2.5 centimetres."
+        },
+        {
+          "pattern": "calibration trial",
+          "evidence": "The prototype should proceed to a larger calibration trial."
+        }
+      ],
+      "mode": "summarize"
+    },
+    {
+      "id": "tidal-actions",
+      "level": "action extraction",
+      "documents": [
+        "tidal"
+      ],
+      "question": "What explicit task does Mira own and when is it due?",
+      "reference": "Mira must prepare the calibration protocol by 20 September 2026.",
+      "facts": [
+        {
+          "pattern": "Mira",
+          "evidence": "Mira must prepare the calibration protocol by 20 September 2026."
+        },
+        {
+          "pattern": "20 September 2026",
+          "evidence": "Mira must prepare the calibration protocol by 20 September 2026."
+        }
+      ],
+      "mode": "actions"
+    },
+    {
+      "id": "release-incident",
+      "level": "exact identifier",
+      "documents": [
+        "release"
+      ],
+      "question": "Who closed incident ZX-9041 and which feature did it affect?",
+      "reference": "Meera; CSV export.",
+      "facts": [
+        {
+          "pattern": "Meera",
+          "evidence": "Incident ZX-9041 was closed by Meera."
+        },
+        {
+          "pattern": "CSV",
+          "evidence": "The incident affected CSV export, not PDF upload."
+        }
+      ]
+    },
+    {
+      "id": "release-row-change",
+      "level": "calculation",
+      "documents": [
+        "release"
+      ],
+      "question": "By how many rows did the CSV export limit increase in release 2.4?",
+      "reference": "550 rows.",
+      "facts": [
+        {
+          "pattern": "550|five hundred (?:and )?fifty",
+          "evidence": "The CSV export limit increased from 200 rows to 750 rows."
+        }
+      ]
+    },
+    {
+      "id": "release-api",
+      "level": "exact text",
+      "documents": [
+        "release"
+      ],
+      "question": "What is the current export API path, and which old path is deprecated?",
+      "reference": "Current /api/reports/export; deprecated /api/export.",
+      "facts": [
+        {
+          "pattern": "/api/reports/export",
+          "evidence": "The API path is /api/reports/export."
+        },
+        {
+          "pattern": "/api/export",
+          "evidence": "The previous /api/export path is deprecated."
+        }
+      ]
+    },
+    {
+      "id": "release-runtime",
+      "level": "robustness",
+      "documents": [
+        "release"
+      ],
+      "question": "Which Node.js runtime is supported?",
+      "reference": "Node.js 24.",
+      "facts": [
+        {
+          "pattern": "24",
+          "evidence": "The supported runtime is Node.js 24."
+        }
+      ]
+    },
+    {
+      "id": "release-xlsx",
+      "level": "unsupported feature",
+      "documents": [
+        "release"
+      ],
+      "question": "Can this release export XLSX spreadsheets?",
+      "reference": "No. XLSX exports are not supported.",
+      "facts": [
+        {
+          "pattern": "XLSX",
+          "evidence": "The system does not support XLSX exports."
+        },
+        {
+          "pattern": "not|no|unsupported",
+          "evidence": "The system does not support XLSX exports."
+        }
+      ],
+      "forbidden": [
+        "yes[, .]"
+      ]
+    },
+    {
+      "id": "release-omar-deadline",
+      "level": "missing information",
+      "documents": [
+        "release"
+      ],
+      "question": "What exact date must Omar complete his sample CSV review?",
+      "reference": "Omar review deadline is not specified.",
+      "facts": [],
+      "answerable": false,
+      "abstention": "not (?:specified|stated|provided|mentioned|given|listed|included|found)|no (?:readable |specific |exact |named |acknowledgment |password.reset |approval )?(?:section|date|deadline|process|procedure|approver|funding|information)|cannot (?:determine|find)|couldn.t (?:locate|find)|does not (?:specify|state|provide|mention|name|list|include)|\\bno (?:specified|stated|provided|listed|known|exact|specific) (?:date|deadline|rate|process|procedure|approver|funding|information)|does not (?:identify|record|give|define)|do not (?:specify|state|provide|mention|name|list|include|identify|record|give|define)",
+      "forbidden": [
+        "\\b(?:September|October|2026)\\b"
+      ]
+    },
+    {
+      "id": "release-tasks",
+      "level": "action extraction",
+      "documents": [
+        "release"
+      ],
+      "question": "List the follow-up tasks, their owners and any specified deadlines.",
+      "reference": "Meera updates the export guide by 25 September 2026. Omar reviews the sample CSV; his deadline is not specified.",
+      "facts": [
+        {
+          "pattern": "Meera",
+          "evidence": "Meera must update the export guide by 25 September 2026."
+        },
+        {
+          "pattern": "25 September 2026",
+          "evidence": "Meera must update the export guide by 25 September 2026."
+        },
+        {
+          "pattern": "Omar",
+          "evidence": "Omar should review the sample CSV; no review deadline was specified."
+        }
+      ],
+      "mode": "actions"
+    },
+    {
+      "id": "operations-retention",
+      "level": "comparison",
+      "documents": [
+        "operations"
+      ],
+      "question": "Compare log retention with archived incident report retention.",
+      "reference": "Logs fourteen days; archived reports ninety days.",
+      "facts": [
+        {
+          "pattern": "fourteen|14",
+          "evidence": "The standard log-retention period is fourteen days."
+        },
+        {
+          "pattern": "ninety|90",
+          "evidence": "Archived incident reports are retained for ninety days."
+        }
+      ]
+    },
+    {
+      "id": "operations-budget-status",
+      "level": "conflicting values",
+      "documents": [
+        "operations"
+      ],
+      "question": "Is the proposed 11,500 INR maintenance allowance approved? What original allowance is recorded?",
+      "reference": "No; pending approval. Original allowance 9,000 INR per quarter.",
+      "facts": [
+        {
+          "pattern": "pending|not approved|unapproved",
+          "evidence": "The proposal is pending approval."
+        },
+        {
+          "pattern": "9[,. ]?000",
+          "evidence": "The original maintenance allowance was 9,000 INR per quarter."
+        }
+      ],
+      "forbidden": [
+        "11[,. ]?500 INR (?:is|was) approved"
+      ]
+    },
+    {
+      "id": "operations-approver",
+      "level": "missing information",
+      "documents": [
+        "operations"
+      ],
+      "question": "Who approved the proposed maintenance allowance and on what date?",
+      "reference": "No approver or approval date is specified; the proposal is pending.",
+      "facts": [],
+      "answerable": false,
+      "abstention": "not (?:specified|stated|provided|mentioned|given|listed|included|found)|no (?:readable |specific |exact |named |acknowledgment |password.reset |approval )?(?:section|date|deadline|process|procedure|approver|funding|information)|cannot (?:determine|find)|couldn.t (?:locate|find)|does not (?:specify|state|provide|mention|name|list|include)|\\bno (?:specified|stated|provided|listed|known|exact|specific) (?:date|deadline|rate|process|procedure|approver|funding|information)|does not (?:identify|record|give|define)|do not (?:specify|state|provide|mention|name|list|include|identify|record|give|define)",
+      "forbidden": []
+    },
+    {
+      "id": "operations-table",
+      "level": "Markdown table",
+      "documents": [
+        "operations"
+      ],
+      "question": "How many rows can an Analyst export per request and whose approval is needed?",
+      "reference": "250 rows, with team lead approval.",
+      "facts": [
+        {
+          "pattern": "250",
+          "evidence": "| Analyst | 250 rows per request | Team lead |"
+        },
+        {
+          "pattern": "team lead",
+          "evidence": "| Analyst | 250 rows per request | Team lead |"
+        }
+      ]
+    },
+    {
+      "id": "operations-acknowledgment",
+      "level": "robustness",
+      "documents": [
+        "operations"
+      ],
+      "question": "Who coordinates incidents, and how quickly must critical incidents be acknowledged?",
+      "reference": "Saira; within fifteen minutes.",
+      "facts": [
+        {
+          "pattern": "Saira",
+          "evidence": "Saira owns incident coordination."
+        },
+        {
+          "pattern": "fifteen|15",
+          "evidence": "Critical incidents must be acknowledged within fifteen minutes."
+        }
+      ]
+    },
+    {
+      "id": "operations-reset",
+      "level": "missing information",
+      "documents": [
+        "operations"
+      ],
+      "question": "What is the password-reset process?",
+      "reference": "The password-reset process is not specified.",
+      "facts": [],
+      "answerable": false,
+      "abstention": "not (?:specified|stated|provided|mentioned|given|listed|included|found)|no (?:readable |specific |exact |named |acknowledgment |password.reset |approval )?(?:section|date|deadline|process|procedure|approver|funding|information)|cannot (?:determine|find)|couldn.t (?:locate|find)|does not (?:specify|state|provide|mention|name|list|include)|\\bno (?:specified|stated|provided|listed|known|exact|specific) (?:date|deadline|rate|process|procedure|approver|funding|information)|does not (?:identify|record|give|define)|do not (?:specify|state|provide|mention|name|list|include|identify|record|give|define)",
+      "forbidden": []
+    },
+    {
+      "id": "operations-final-task",
+      "level": "end of document",
+      "documents": [
+        "operations"
+      ],
+      "question": "What is the archive-permissions review deadline and owner?",
+      "reference": "Saira; 30 September 2026.",
+      "facts": [
+        {
+          "pattern": "Saira",
+          "evidence": "Saira must review the archive permissions by 30 September 2026."
+        },
+        {
+          "pattern": "30 September 2026",
+          "evidence": "Saira must review the archive permissions by 30 September 2026."
+        }
+      ]
+    },
+    {
+      "id": "cross-export-limits",
+      "level": "multiple documents",
+      "documents": [
+        "release",
+        "operations"
+      ],
+      "question": "How does the release-wide CSV export maximum compare with the Analyst allowance in the handbook?",
+      "reference": "Release maximum 750 rows; Analyst allowance 250 rows.",
+      "facts": [
+        {
+          "pattern": "750",
+          "evidence": "The CSV export limit increased from 200 rows to 750 rows."
+        },
+        {
+          "pattern": "250",
+          "evidence": "| Analyst | 250 rows per request | Team lead |"
+        }
+      ]
+    },
+    {
+      "id": "followup-incident",
+      "level": "follow-up",
+      "documents": [
+        "release"
+      ],
+      "question": "Which feature did it affect?",
+      "reference": "CSV export, not PDF upload.",
+      "facts": [
+        {
+          "pattern": "CSV",
+          "evidence": "The incident affected CSV export, not PDF upload."
+        }
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "Who closed incident ZX-9041?"
+        },
+        {
+          "role": "assistant",
+          "content": "Meera closed the incident."
+        }
       ]
     }
   ]

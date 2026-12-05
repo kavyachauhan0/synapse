@@ -2,8 +2,8 @@ import { tool } from 'langchain';
 import { z } from 'zod';
 
 // Tools are scoped by the server before invocation. Model text never selects an account.
-export function createRetrievalTool(rag, { userId, documents, signal }) {
-  return tool(async ({ query }) => JSON.stringify(await rag.retrieve(query, userId, documents, signal)), {
+export function createRetrievalTool(rag, { userId, documents, signal, question, mode }) {
+  return tool(async ({ query }) => JSON.stringify(await rag.retrieve(query, userId, documents, signal, undefined, { question, mode })), {
     name: 'search_authorized_documents', description: 'Search only the current account\'s selected documents for supporting passages.',
     schema: z.object({ query: z.string().min(1).max(5000) }),
   });

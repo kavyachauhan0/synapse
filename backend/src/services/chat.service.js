@@ -42,7 +42,7 @@ export class ChatService {
       const key = createHash('sha256').update(JSON.stringify({
         userId, question: input.question, mode: input.mode, model: this.config.chatModel, embeddingModel: this.config.embedModel,
         corpus: documents.map(doc => [doc.id, doc.updatedAt]).sort(),
-        history: history.slice(-4).map(message => [message.role, message.content]), version: 5,
+        history: history.slice(-4).map(message => [message.role, message.content]), version: 6,
       })).digest('hex');
       const cached = await this.cache.get(key).catch(() => null);
       if (cached) {

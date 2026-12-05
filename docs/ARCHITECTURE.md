@@ -8,7 +8,7 @@ Synapse has two profiles sharing the same Express API, React UI, MongoDB models,
 | Application data | MongoDB Atlas | MongoDB container |
 | Vector search | Qdrant Cloud | Qdrant container |
 | Embeddings | Qdrant Cloud native MiniLM inference, 384 dimensions | Ollama `nomic-embed-text` |
-| Chat | Groq `llama-3.1-8b-instant` via LangChain | Ollama installed chat model via LangChain |
+| Chat | Groq via LangChain; configured as `openai/gpt-oss-20b` | Ollama installed chat model via LangChain |
 | Cache | Redis Cloud, optional for availability | Redis container, required at startup |
 
 `VERCEL=1` selects cloud by default. `DEPLOYMENT_MODE` can select a profile explicitly. `backend/src/config/env.js` validates required values. The root `api/index.js` caches a lazy runtime promise within a warm function; unsuccessful startup is cleared so later requests can retry. MongoDB uses a small connection pool. `vercel.json` builds `frontend/dist`, routes `/api/*` to the function, and routes application pages to the SPA.
@@ -27,7 +27,11 @@ The client provides selected document IDs, never a user ID. The server loads onl
 
 LangGraph executes a fixed retriever → analyst → reasoner graph. The retriever invokes the scoped search tool. The analyst invokes a deterministic evidence tool and a separate LangChain model agent to produce a short public evidence brief. The reasoner streams a second model response using original evidence, the fallible brief, and bounded recent history. Modes adjust instructions for Q&A, a retrieval-focused summary, or action items. This is controlled tool orchestration, not an autonomous tool-selection loop.
 
-Cloud retrieval uses four passages with bounded excerpts and shorter model outputs to fit free inference allowances. A whole-document exhaustive summary is not guaranteed: this is retrieval-based summarization. Documents/history are treated as untrusted data in prompts. Output is not automatically fact-checked; appending retrieved-passage references when a small model omits citations does not validate each generated claim.
+Cloud retrieval requests up to four passages and preserves their full indexed text (at most 1,000 characters per chunk). Model outputs are bounded to limit inference usage. A whole-document exhaustive summary is not guaranteed: this is retrieval-based summarization. Documents/history are treated as untrusted data in prompts.
+
+Retrieved context and cited evidence are separate. The graph emits all retrieved passages for the workflow and evaluation, while the UI shows only passages explicitly referenced in the answer under **CITED PASSAGES**. It recognizes common citation bracket variants and ignores the former automatic retrieval-list footer when selecting source chips for older messages. The backend no longer appends references when a model omits citations; completed answers with retrieved context but no recognized citation show a notice. Opening a source shows its full passage for context, not an automatically verified supporting sentence. Citation selection does not establish semantic support for a claim.
+
+Cache pipeline version 6 prevents reuse of entries created before this citation update. Existing saved conversations are not rewritten. The saved answer-quality report predates this prompt/display change; its reference and evidence checks do not measure citation correctness.
 
 ## State, sessions, and concurrency
 

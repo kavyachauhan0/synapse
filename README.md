@@ -12,7 +12,7 @@ Upload a document, ask questions, and get answers with links to the relevant sou
 
 - Upload PDF, TXT, and Markdown documents.
 - Ask questions across selected documents, create focused summaries, or extract action items.
-- Check answers against cited passages, including PDF page references.
+- Inspect only the passages cited in an answer, including PDF page references.
 - See responses stream in real time and revisit conversation history.
 - Use a separate guest workspace with document management and cached answers.
 
@@ -23,7 +23,7 @@ Upload a document, ask questions, and get answers with links to the relevant sou
 3. **Retrieve:** find passages relevant to your question within your selected documents.
 4. **Answer:** a LangGraph workflow retrieves and analyzes the evidence, then streams an answer with citations using Groq.
 
-The model receives retrieved passages as context; it is not trained on uploaded files.
+The model receives retrieved passages as context; it is not trained on uploaded files. A citation opens the full passage for context, but does not guarantee that every claim is correct.
 
 ## Tech stack
 
@@ -52,7 +52,7 @@ Tested on **24 questions across 7 sample documents**, covering facts, comparison
 | Required-evidence retrieval hit rate | **100% (20/20 answerable questions)** |
 | Average response time, without caching | **4.76 seconds** |
 
-Measured on December 5, 2026. Answer checks match expected reference facts; retrieval checks whether the required evidence reached the model. These results describe this small benchmark and do not guarantee accuracy on other documents.
+Measured on December 5, 2026, before the latest citation update. Answer checks match expected facts; retrieval checks whether the required evidence reached the model. These scores do not measure citation correctness or guarantee accuracy on other documents.
 
 See the [full results](evaluation/RESULTS.md) and [evaluation instructions](evaluation/README.md). With dependencies and private cloud credentials configured, run `npm run evaluate` to generate a new report.
 

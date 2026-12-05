@@ -12,3 +12,4 @@ logs
 **/*.env
 **/*.log
 test-results
+docs/INTERVIEW_PREP.html

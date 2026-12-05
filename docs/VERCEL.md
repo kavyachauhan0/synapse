@@ -27,7 +27,7 @@ Do not create a vector collection by hand. Synapse creates a model-specific coll
 
 1. Open [Groq Console](https://console.groq.com/) and create an account.
 2. Open **API Keys**, create a key for Synapse, and save it privately as `GROQ_API_KEY`.
-3. Use the default `llama-3.1-8b-instant` model. Check the console's current free allowance and model availability; no paid model is required by the app.
+3. Set `GROQ_MODEL=openai/gpt-oss-20b` to match the model used in this project's evaluation. Check your console's model access and allowance before testing.
 
 Local Ollama models cannot serve Vercel while your laptop is off. This cloud profile deliberately uses hosted chat and hosted embeddings. Your installed Ollama models still work in the local profile.
 

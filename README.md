@@ -14,7 +14,8 @@ Upload a document, ask questions, and inspect the passages behind each answer. S
 - Ask questions, create focused summaries, and extract action items.
 - Show sections such as an abstract or conclusion, or text from a specific PDF page.
 - Inspect cited passages with document names and PDF page references.
-- Stream answers, revisit chat history, and manage a separate guest workspace.
+- Follow live workflow progress, receive checked answers, revisit chat history, and manage a separate guest workspace.
+- Apply document-scope guardrails to mixed requests, common instruction overrides, credential exposure, and generated output.
 
 ## How it works
 
@@ -24,6 +25,8 @@ Upload a document, ask questions, and inspect the passages behind each answer. S
 4. **Respond:** LangGraph coordinates evidence analysis and answer generation through Groq. Requests to show a section return its extracted text directly. Redis caches repeated answers.
 
 The model is not trained on uploaded files. Only passages explicitly cited in an answer appear as source chips. Citations make the context inspectable; they do not guarantee correctness.
+
+Guardrails preserve the document-analysis part of a mixed request and decline unrelated tasks. Generated text is checked before display; progress events remain live. These lightweight rules reduce common failures but can miss unfamiliar wording and do not prove factual accuracy. See the [guardrail design and limits](docs/ARCHITECTURE.md#guardrails).
 
 ## Tech stack
 
@@ -45,13 +48,17 @@ Cloud embeddings use `sentence-transformers/all-minilm-l6-v2`. The hosted app ru
 
 The benchmark contains **50 questions across 10 sample documents**, including facts, calculations, sections, summaries, action items, follow-ups, and missing information. It measures three things:
 
-- **Reference-answer pass rate:** does the response include the expected facts?
-- **Required-evidence hit rate:** did retrieval supply the passages needed to answer?
-- **Average response time:** how long did the uncached workflow take?
+- **Reference-answer pass rate:** 98.0% (49/50)—checks expected facts, counting the failed request.
+- **Required-evidence hit rate:** 97.6% (41/42)—checks whether the needed passages were supplied.
+- **Average response time:** 1.55 seconds across completed uncached responses.
+
+Latest saved run: December 6, 2026; 50 questions attempted, 49 responses completed, and one request failed. The report therefore flags the run as incomplete.
 
 See the [latest results](evaluation/RESULTS.md) and [evaluation instructions](evaluation/README.md). Generated answers use real providers; direct quotations are recorded separately. These reference checks do not establish general accuracy or full citation correctness. The earlier 24-question result is preserved as an [archived baseline](evaluation/BASELINE.md).
 
 With dependencies and private cloud credentials configured, run `npm run evaluate`. Software checks are separate: `npm run check` runs the automated tests and production build.
+
+Run `npm run test:guardrails` for the dedicated scope, injection, redaction, and output checks without provider calls. Future evaluation errors include safe service/status/network/retry details in the terminal and report; unavailable details are marked unknown.
 
 ## Limits and setup
 

@@ -7,7 +7,7 @@ The project was simplified for an interviewer-accessible Vercel demo while retai
 | MERN | MongoDB/Mongoose, Express, React, Node.js 24 |
 | Production-ready microservices architecture | Modular backend with services/controllers/routes; managed external services. Not independent application microservices or a production certification. |
 | Multi-agent AI | Three LangGraph specialist nodes; two model calls per generated answer; direct section/page quotes skip generation |
-| LangGraph | Compiled retriever → analyst → reasoner graph with streamed node status |
+| LangGraph | Scope gate followed by retriever → analyst → reasoner, with live node status |
 | LangChain | Tool interfaces, analyst agent, prompts/models, Documents, splitter, vector-store adapter |
 | RAG | Chunking, embeddings, semantic + keyword rank fusion, section/page lookup, ownership filters and cited passages |
 | Qdrant | Actual hosted/local vector database; cloud native free embedding model |
@@ -16,7 +16,7 @@ The project was simplified for an interviewer-accessible Vercel demo while retai
 | JWT authentication | Private expiring guest sessions without sign-up friction; local optional account auth |
 | File upload and processing | Multer memory upload, pdf-parse, UTF-8 TXT/Markdown, persisted extracted text, re-index/delete |
 | AI tool calling | Graph-controlled retrieval and evidence-tool invocation; no autonomous browser/shell tools |
-| Streaming AI | SSE tokens, heartbeat, cancellation, source/agent events |
+| Streaming AI | SSE progress, checked answer text, heartbeat, cancellation and source events; generated text is validated before release |
 | REST APIs | Auth/workspace, document, conversation, chat and health endpoints |
 | Docker | Earlier optional container setup removed from the Vercel-focused repository |
 | AWS deployment | Not implemented or claimed; Vercel is the requested deployment target |

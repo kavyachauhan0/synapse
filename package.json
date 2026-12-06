@@ -20,6 +20,7 @@
     "build": "npm run build -w frontend",
     "start": "npm start -w backend",
     "test": "npm test -w backend",
+    "test:guardrails": "node --test backend/test/guardrails.test.js",
     "test:integration": "node scripts/integration.mjs",
     "test:live": "node scripts/live-smoke.mjs",
     "test:ui": "playwright test",

@@ -1,5 +1,7 @@
 # Simple answer-quality benchmark
 
+For deterministic guardrail checks, use `npm.cmd run test:guardrails`; this uses no provider calls. It covers scope filtering, common instruction overrides, credential redaction, output rejection and permitted document tasks. It is separate from the three answer-quality metrics below; passing software tests does not itself establish live-model accuracy.
+
 Run this in PowerShell from the project root:
 
 ```powershell
@@ -7,6 +9,8 @@ npm.cmd run evaluate
 ```
 
 Then open **[RESULTS.md](RESULTS.md)**. The command generates this Markdown summary with three scores, plain-language definitions, and question-level results. Detailed machine-readable output goes to the ignored `evaluation/runs/latest.json`. Each run replaces the previous report; save a copy first if comparing versions.
+
+For request errors, the terminal and Markdown report now show basic diagnostics: **service, error category, HTTP status, network/API code, and retry-after seconds**, when supplied. For example: `Service: Groq | Category: rate-limit | HTTP status: 429 | Code: rate_limit_exceeded | Retry after: 45 seconds`. Missing fields say `not reported` or `not provided`; a service cannot always be identified. These fields describe the failing operation, not a guarantee of its root cause. Raw provider messages, request bodies, URLs, connection strings and authorization headers are excluded. The JSON file is checkpointed after each question so it stays aligned with the Markdown report during a run. Older errors cannot be reconstructed retroactively.
 
 No extra packages, Docker, running web server, Vercel URL, or evaluator account are needed. It reads your private `.env.cloud.local` settings and uses the actual configured Groq generation and Qdrant embeddings/search. Keep that file private and use working, rotated credentials. It validates the existing app configuration, but does not connect to MongoDB/Redis or check deployment.
 

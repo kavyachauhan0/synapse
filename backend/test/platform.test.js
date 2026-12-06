@@ -106,7 +106,7 @@ test('upload indexes real passages and rejects duplicates and unsupported files'
 test('LangGraph streams node statuses, tokens, citations, and durable chat history', async () => {
   const response = await alice.post('/api/chat').send({ question: 'What is the pilot budget?', mode: 'qa' }).expect(200);
   const stream = events(response);
-  assert.deepEqual([...new Set(stream.filter(item => item.event === 'agent').map(item => item.data.name))], ['retriever', 'analyst', 'reasoner']);
+  assert.deepEqual([...new Set(stream.filter(item => item.event === 'agent').map(item => item.data.name))], ['guard', 'retriever', 'analyst', 'reasoner']);
   const source = stream.find(item => item.event === 'sources').data[0]; assert.match(source.text, /15,000 INR/); assert.equal(source.citation, 1);
   const done = stream.find(item => item.event === 'done').data; assert.match(done.content, /15,000 INR \[1\]/);
   const history = await alice.get(`/api/conversations/${done.conversationId}`).expect(200); assert.equal(history.body.messages.length, 2);

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { v4 as randomUUID } from 'uuid';
 import { AppError } from '../utils/errors.js';
 import { createAgentGraph } from '../agents/graph.js';
+import { assessRequest, PIPELINE_VERSION } from '../agents/guardrails.js';
 
 export class ChatService {
   constructor(config, store, rag, ai, cache) {
@@ -42,14 +43,14 @@ export class ChatService {
       const key = createHash('sha256').update(JSON.stringify({
         userId, question: input.question, mode: input.mode, model: this.config.chatModel, embeddingModel: this.config.embedModel,
         corpus: documents.map(doc => [doc.id, doc.updatedAt]).sort(),
-        history: history.slice(-4).map(message => [message.role, message.content]), version: 8,
+        history: history.slice(-4).map(message => [message.role, message.content]), version: PIPELINE_VERSION,
       })).digest('hex');
       const cached = await this.cache.get(key).catch(() => null);
       if (cached) {
         emit('cache', { hit: true }); relay('sources', cached.sources); relay('token', { text: cached.answer });
       } else {
         emit('cache', { hit: false });
-        if (this.config.profile === 'cloud') {
+        if (this.config.profile === 'cloud' && !assessRequest(input.question).blocked) {
           const day = new Date().toISOString().slice(0, 10);
           if (!await this.store.consumeQuota(`questions:${userId}:${day}`, this.config.dailyQuestions ?? 20)) throw new AppError(429, 'This workspace has used its daily question allowance. Please try again tomorrow.');
           if (!await this.store.consumeQuota(`questions:global:${day}`, this.config.globalDailyQuestions ?? 100)) throw new AppError(429, 'The shared demo AI allowance has been reached. Please try again tomorrow.');

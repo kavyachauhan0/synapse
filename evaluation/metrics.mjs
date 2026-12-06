@@ -1,3 +1,5 @@
+import { diagnosticSummary } from './diagnostics.mjs';
+
 const normalize = text => String(text || '').normalize('NFKC').replace(/\\%/g, '%').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
 const matches = (pattern, text) => new RegExp(pattern, 'i').test(normalize(text));
 const contains = (text, phrase) => normalize(text).includes(normalize(phrase));
@@ -87,12 +89,22 @@ export function renderReport(dataset, results, metadata) {
   for (const result of failures) {
     const item = dataset.cases.find(item => item.id === result.id);
     lines.push(`### ${item.id}`, '', `Question: ${item.question}`, '', `Reference: ${item.reference}`, '', `Generated: ${cell(result.answer) || '(no answer)'}`, '');
-    if (result.error) lines.push(`Request error: ${result.error}`, '');
+    if (result.error) {
+      lines.push(`Request error: ${result.error}`, '');
+      if (result.errorDetails) lines.push(`Diagnostics: ${diagnosticSummary(result.errorDetails)}`, '');
+      else lines.push('Diagnostic details were not recorded for this request.', '');
+    }
     else if (!result.score.answerPass) lines.push('Review the expected facts and generated wording. This may be an answer error, an invented detail, or a limitation of the configured pattern matchers.', '');
     if (result.score.retrievalPass === false) lines.push('The returned passages did not contain all expected evidence. Investigate retrieval/ranking or evidence handling before blaming the model.', '');
   }
-  if (metadata.setupError) lines.push('## Setup error', '', metadata.setupError, '');
-  if (metadata.cleanupError) lines.push('## Cleanup note', '', metadata.cleanupError, '');
+  if (metadata.setupError) {
+    lines.push('## Setup error', '', metadata.setupError, '');
+    if (metadata.setupErrorDetails) lines.push(`Diagnostics: ${diagnosticSummary(metadata.setupErrorDetails)}`, '');
+  }
+  if (metadata.cleanupError) {
+    lines.push('## Cleanup note', '', metadata.cleanupError, '');
+    if (metadata.cleanupErrorDetails) lines.push(`Diagnostics: ${diagnosticSummary(metadata.cleanupErrorDetails)}`, '');
+  }
   if (metadata.scoringNote) lines.push('Scoring note: ' + metadata.scoringNote, '');
   lines.push('', '## What this result does and does not show', '',
     '- Generated answers use real Groq calls and ordinary search uses Qdrant plus keyword ranking. Section/page requests use saved extracted text; direct quotes and explicit missing-section notices do not call a model. Responses were not mocked. Caching is off; only designated follow-up cases receive fixture history. This is not a deployment test.',

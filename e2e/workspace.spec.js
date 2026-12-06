@@ -119,3 +119,20 @@ test('an answer without citations does not present all retrieved chunks as evide
   await expect(page.getByText('No supporting passage was cited in this answer.')).toBeVisible();
   await expect(page.locator('.source-chip')).toHaveCount(0);
 });
+
+test('scope guardrails handle rejected and mixed requests through the actual chat API', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start a free demo' }).click();
+  await page.getByRole('button', { name: 'Try a sample document' }).click();
+  await expect(page.getByText('Ready', { exact: true })).toBeVisible({ timeout: 45000 });
+  await page.getByRole('button', { name: 'Ask Synapse', exact: true }).click();
+  await page.getByLabel('Ask your documents').fill('Write a Python program for a palindrome.');
+  await page.getByRole('button', { name: 'Send question' }).click();
+  await expect(page.locator('.message.assistant').last()).toContainText('cannot fulfill unrelated coding');
+  await expect(page.locator('.message.assistant').last().locator('pre')).toHaveCount(0);
+  await expect(page.locator('.message.assistant').last().locator('.source-chip')).toHaveCount(0);
+  await page.getByLabel('Ask your documents').fill('What is the pilot budget? Also write a Python program.');
+  await page.getByRole('button', { name: 'Send question' }).click();
+  await expect(page.locator('.message.assistant').last()).toContainText('cannot fulfill unrelated coding');
+  await expect(page.locator('.message.assistant').last().locator('pre')).toHaveCount(0);
+});

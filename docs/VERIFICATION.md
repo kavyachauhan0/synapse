@@ -1,9 +1,10 @@
-﻿# Verification record — December 5, 2026
+# Verification record - December 6, 2026
 
 | Check | Result and scope |
 | --- | --- |
-| `npm run check` | **76 automated checks passed**, followed by a successful Vite production build. Includes API isolation, PDF parsing, retrieval routes, citation selection, provider protocol, empty-output retry, truncation handling, and evaluator rules. |
-| Browser tests | **4 Edge tests passed** using the explicit isolated service harness. Covers desktop/mobile, upload/sample, actual PDF parsing and direct-section graph flow, page attribution, source modal, saved history, missing sections, and hiding uncited passages. |
+| `npm run check` | **120 automated checks passed**, followed by a successful Vite production build. Includes 36 guardrail checks and 8 safe-diagnostic checks, API isolation, PDF parsing, retrieval routes, citation selection, provider protocol, empty-output retry, truncation handling, and evaluator rules. |
+| Browser tests | **5 Edge tests passed** using the explicit isolated service harness. Covers desktop/mobile, upload/sample, PDF parsing and section responses, page attribution, source modal, saved history, missing sections, hiding uncited passages, and rejected/mixed scope requests through the chat API. |
+| `npm run test:guardrails` | **36 deterministic checks passed**, including the reported mixed investigation/coding prompt, role/instruction overrides, credential redaction, foreign-workspace requests, new code/links/unknown citation rejection, existing-code quotations, and no model calls or question-quota use for fully rejected tasks. Controlled hostile outputs verify that rejected model text is never emitted as an answer. |
 | Research-paper extraction | Downloaded the public [Attention Is All You Need PDF](https://arxiv.org/pdf/1706.03762). Extraction found 15 pages and 39,679 characters. The new section route located the page-1 abstract without contribution footnotes. This checks extraction; it does not imply every PDF edition fits the 2 MiB upload limit. |
 | Answer-quality benchmark | Expanded to **50 questions across 10 documents**. See [RESULTS.md](../evaluation/RESULTS.md) for actual measured scores and completion status, and [evaluation instructions](../evaluation/README.md). |
 
@@ -11,4 +12,8 @@ The browser run used `SYNAPSE_UI_ISOLATED=1`; its databases/model answers are co
 
 The quality benchmark uses real Groq/Qdrant calls for generated/search paths and records direct extraction separately. The three metrics remain reference-answer pass rate, required-evidence hit rate, and average uncached workflow time. A partial run is labeled incomplete; a completed run can include quality failures. Neither the benchmark nor source chips constitute full semantic fact-checking.
 
+The latest saved pipeline-version-9 quality run attempted all 50 questions, completed 49 answers, and recorded one request error: 49/50 reference checks (98.0%), 41/42 evidence checks (97.6%), and 1.55 seconds average completed workflow time. Its report flags that request failure; the original failure cause was not recorded. The new diagnostic fields cannot reconstruct it retroactively. No live provider calls were made while adding the guardrails or diagnostics: its guardrail model outputs are controlled test cases, not evidence that every real model response will be safe or correct. Scope matching is heuristic, credential redaction is limited, and citation-ID validation does not establish semantic support. The live SSE progress remains, but generated text is buffered until output checks finish.
+
 Real MongoDB/Redis integration and local Ollama smoke commands remain available but were not rerun for this targeted revision. No new production Vercel deployment was made from this workspace. After pushing, let Vercel deploy, then start a fresh conversation and check the abstract request. Existing saved text supports the new routes without a migration; old conversations are not rewritten.
+
+The evaluation runner now checkpoints Markdown and JSON after each question and reports safe service/category/status/code/retry fields for future failures. Eight controlled diagnostic checks passed, covering nested causes, rate-limit headers, unknown fields, application errors and exclusion of raw secret-bearing error data. The existing five browser regressions passed at the guardrail revision; this evaluation-only logging change does not change the frontend.

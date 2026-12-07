@@ -34,6 +34,6 @@ export default function Welcome() {
       [Search, '02', 'Ask what matters', 'Explore the facts, create a summary, or find action items.'],
       [Sparkles, '03', 'Check the evidence', 'Open cited passages and see where each answer starts.'],
     ].map(([Icon, number, title, description]) => <article key={number}><span className="welcome-step-number">{number}</span><Icon size={24} strokeWidth={1.5} /><h2>{title}</h2><p>{description}</p></article>)}</section>
-    <footer className="welcome-footer"><p>Demo limits: 3 documents · 2 MB each · 25 PDF pages · 50,000 characters per document.</p><p>Guest access expires after 24 hours. Documents are processed by the configured AI and database providers. Use sample or non-sensitive material.</p><p>Built with React, Express, MongoDB, LangChain, LangGraph, Qdrant, and Redis.</p></footer>
+    <footer className="welcome-footer"><p>Demo limits: 3 documents · 2 MB each · 25 PDF pages · 50,000 characters per document.</p><p>Guest access expires after 24 hours. Documents are processed by the configured AI and database providers. Use sample or non-sensitive material.</p><p>Built with Python, FastAPI, React, MongoDB, LangChain, LangGraph, Qdrant, and Redis.</p></footer>
   </main>;
 }

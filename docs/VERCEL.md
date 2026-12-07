@@ -10,7 +10,7 @@ No Docker, Ollama, Vercel CLI, AWS account, or database installation is needed f
 2. Create a **Free** database cluster. Choose a region near your Vercel function.
 3. Under **Database Access**, create a database user with a generated password and read/write access to the `synapse` database. This is separate from your Atlas website login.
 4. Under **Network Access**, allow your deployment to connect. With ordinary Vercel dynamic outbound IPs, the simple demo option is `0.0.0.0/0` with strong database credentials. This permits network connections from any IP; authentication is still required. Fixed outbound IP allowlisting requires a different hosting/network plan.
-5. Choose **Connect → Drivers → Node.js** and copy the URI. Replace the password placeholder and set the database name to `synapse`, for example `mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/synapse?retryWrites=true&w=majority`. URL-encode special characters in the password. Save this privately as `MONGO_URI`.
+5. Choose **Connect → Drivers → Python** and copy the URI. Replace the password placeholder and set the database name to `synapse`, for example `mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/synapse?retryWrites=true&w=majority`. URL-encode special characters in the password. Save this privately as `MONGO_URI`.
 
 You do not need to create collections manually. Synapse creates its collections and indexes on first startup.
 

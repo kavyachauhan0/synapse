@@ -8,9 +8,15 @@ backend/.env
 *.env
 .env
 .env.*
-backend/test
+backend/tests
 e2e
 .git
 evaluation
 docs/INTERVIEW_PREP.html
 preparation
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+.learnscope-upload-work
+examples/learnscope-upload-samples

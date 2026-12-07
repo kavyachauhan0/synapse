@@ -1,19 +1,20 @@
-# Verification record - December 6, 2026
+# Python migration verification
 
-| Check | Result and scope |
-| --- | --- |
-| `npm run check` | **120 automated checks passed**, followed by a successful Vite production build. Includes 36 guardrail checks and 8 safe-diagnostic checks, API isolation, PDF parsing, retrieval routes, citation selection, provider protocol, empty-output retry, truncation handling, and evaluator rules. |
-| Browser tests | **5 Edge tests passed** using the explicit isolated service harness. Covers desktop/mobile, upload/sample, PDF parsing and section responses, page attribution, source modal, saved history, missing sections, hiding uncited passages, and rejected/mixed scope requests through the chat API. |
-| `npm run test:guardrails` | **36 deterministic checks passed**, including the reported mixed investigation/coding prompt, role/instruction overrides, credential redaction, foreign-workspace requests, new code/links/unknown citation rejection, existing-code quotations, and no model calls or question-quota use for fully rejected tasks. Controlled hostile outputs verify that rejected model text is never emitted as an answer. |
-| Research-paper extraction | Downloaded the public [Attention Is All You Need PDF](https://arxiv.org/pdf/1706.03762). Extraction found 15 pages and 39,679 characters. The new section route located the page-1 abstract without contribution footnotes. This checks extraction; it does not imply every PDF edition fits the 2 MiB upload limit. |
-| Answer-quality benchmark | Expanded to **50 questions across 10 documents**. See [RESULTS.md](../evaluation/RESULTS.md) for actual measured scores and completion status, and [evaluation instructions](../evaluation/README.md). |
+Recorded on 8 December 2026. The backend, RAG workflow, guardrails, service clients and evaluation runner are Python. React and its build/browser tooling remain JavaScript.
 
-The browser run used `SYNAPSE_UI_ISOLATED=1`; its databases/model answers are controlled test doubles, not product fallbacks. Direct-section responses use the actual uploaded/extracted text. The default `npm run test:ui` still uses real local services. Browser checks do not establish hosted-model accuracy.
+| Check | Result | Scope |
+| --- | --- | --- |
+| Python tests | 315 passed | API, sessions, tenant isolation, upload bounds, PDF extraction, retrieval, guardrails, provider retry/truncation, metrics and safe diagnostics |
+| JavaScript comparison fixtures | Passed within the Python suite | 73 routing/scope cases, heading cleanup, all 10 sample-document chunk outputs, output-policy examples and 150 scoring comparisons captured before removing the JS backend |
+| React production build | Passed | Existing UI builds with the frontend-only npm workspace |
+| Browser checks | Five test cases passed | Actual Python test server with explicit service doubles: desktop/mobile, uploads, PDF abstract/page attribution, history, source display and scope guardrails |
+| Real cloud smoke | Passed | Python with real MongoDB, Qdrant cloud inference/search, LangChain/Groq generation, conversation persistence and Redis cache. Temporary data was cleaned up |
+| Dataset validation | Passed | 50 cases across 10 documents; reference facts and evidence match fixtures |
 
-The quality benchmark uses real Groq/Qdrant calls for generated/search paths and records direct extraction separately. The three metrics remain reference-answer pass rate, required-evidence hit rate, and average uncached workflow time. A partial run is labeled incomplete; a completed run can include quality failures. Neither the benchmark nor source chips constitute full semantic fact-checking.
+The live smoke uses one generated answer, not the complete quality benchmark. The saved full report in evaluation/RESULTS.md is explicitly labeled as a historical JavaScript run. Run `npm.cmd run evaluate` to obtain current Python measurements; this spends normal provider allowance.
 
-The latest saved pipeline-version-9 quality run attempted all 50 questions, completed 49 answers, and recorded one request error: 49/50 reference checks (98.0%), 41/42 evidence checks (97.6%), and 1.55 seconds average completed workflow time. Its report flags that request failure; the original failure cause was not recorded. The new diagnostic fields cannot reconstruct it retroactively. No live provider calls were made while adding the guardrails or diagnostics: its guardrail model outputs are controlled test cases, not evidence that every real model response will be safe or correct. Scope matching is heuristic, credential redaction is limited, and citation-ID validation does not establish semantic support. The live SSE progress remains, but generated text is buffered until output checks finish.
+The same environment variable names, MongoDB record formats, Qdrant collections/payloads, cookie/JWT settings, REST routes and SSE event names are retained. Cache pipeline version is now 10. Existing documents do not need re-uploading if their saved extracted text is available.
 
-Real MongoDB/Redis integration and local Ollama smoke commands remain available but were not rerun for this targeted revision. No new production Vercel deployment was made from this workspace. After pushing, let Vercel deploy, then start a fresh conversation and check the abstract request. Existing saved text supports the new routes without a migration; old conversations are not rewritten.
+Vercel packaging is configured for api/index.py and Python 3.13. Local tests and real service checks do not replace checking the new deployment after GitHub triggers Vercel. Its readiness JSON includes language: Python. No guarantee of universal answer accuracy, provider uptime or identical nondeterministic model wording is implied.
 
-The evaluation runner now checkpoints Markdown and JSON after each question and reports safe service/category/status/code/retry fields for future failures. Eight controlled diagnostic checks passed, covering nested causes, rate-limit headers, unknown fields, application errors and exclusion of raw secret-bearing error data. The existing five browser regressions passed at the guardrail revision; this evaluation-only logging change does not change the frontend.
+The migrated evaluator also passed a separate two-question real-provider smoke run (one generated answer and one extracted abstract). Its report is local at artifacts/python-smoke/RESULTS.md; this is a smoke test, not a replacement 50-question score.

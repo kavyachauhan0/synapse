@@ -1,5 +1,7 @@
 # Synapse answer-quality evaluation
 
+> Historical JavaScript run from 6 December 2026, before the Python migration. These scores have not been re-measured for Python. Run `npm run evaluate` to replace this report with current Python results.
+
 Generated: 2026-12-06T03:08:44.645Z.
 
 Chat model: **openai/gpt-oss-20b**. Embeddings: **sentence-transformers/all-minilm-l6-v2**.

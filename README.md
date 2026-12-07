@@ -33,10 +33,10 @@ Guardrails preserve the document-analysis part of a mixed request and decline un
 | Technology | Role |
 | --- | --- |
 | React, Vite, Redux Toolkit | Frontend and application state |
-| Node.js, Express | REST API, uploads, and streaming |
-| MongoDB Atlas, Mongoose | Workspaces, document text, and history |
+| Python 3.13, FastAPI | REST API, uploads, and SSE streaming |
+| MongoDB Atlas, PyMongo | Workspaces, document text, and history |
 | Qdrant Cloud | Embeddings and semantic vector search |
-| LangChain, LangGraph | RAG tools and workflow orchestration |
+| LangChain, LangGraph (Python) | RAG tools and workflow orchestration |
 | Groq | Hosted generation with `openai/gpt-oss-20b` |
 | Redis | Answer caching |
 | JWT, HttpOnly cookies | Guest workspace sessions |
@@ -52,13 +52,15 @@ The benchmark contains **50 questions across 10 sample documents**, including fa
 - **Required-evidence hit rate:** 97.6% (41/42)—checks whether the needed passages were supplied.
 - **Average response time:** 1.55 seconds across completed uncached responses.
 
-Latest saved run: December 6, 2026; 50 questions attempted, 49 responses completed, and one request failed. The report therefore flags the run as incomplete.
+**Historical JavaScript run**, December 6, 2026; 50 questions attempted, 49 responses completed, and one request failed. The report therefore flags the run as incomplete.
+
+These are pre-migration measurements, not scores for the Python version. Re-run the benchmark to measure Python.
 
 See the [latest results](evaluation/RESULTS.md) and [evaluation instructions](evaluation/README.md). Generated answers use real providers; direct quotations are recorded separately. These reference checks do not establish general accuracy or full citation correctness. The earlier 24-question result is preserved as an [archived baseline](evaluation/BASELINE.md).
 
 With dependencies and private cloud credentials configured, run `npm run evaluate`. Software checks are separate: `npm run check` runs the automated tests and production build.
 
-Run `npm run test:guardrails` for the dedicated scope, injection, redaction, and output checks without provider calls. Future evaluation errors include safe service/status/network/retry details in the terminal and report; unavailable details are marked unknown.
+Run `npm run test:guardrails` for the dedicated scope, injection, redaction, and output checks without provider calls. Evaluation errors include safe service/status/network/retry details in the terminal and report; unavailable details are marked unknown.
 
 ## Limits and setup
 
@@ -69,3 +71,25 @@ Up to **3 documents**, **2 MiB per file**, **25 PDF pages**, and **50,000 extrac
 - [Verification record](docs/VERIFICATION.md)
 
 Configuration placeholders are in [`.env.cloud.example`](.env.cloud.example); keep real credentials out of Git. The public deployment uses managed services and needs no local containers.
+
+## Run locally
+
+The backend, RAG workflow, guardrails and evaluator are written in **Python**. JavaScript is used for React and frontend/build tools. This is a Python + React project, rather than MERN.
+
+Install Python 3.13 and Node.js 24, then run in the project folder:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+npm.cmd install
+npm.cmd run setup
+```
+
+Configure the private `backend/.env` with your MongoDB, Redis, Qdrant and model-provider settings, then run `npm.cmd run dev`. To develop with hosted models, use `DEPLOYMENT_MODE=cloud` and the keys in `.env.cloud.example`. No virtual-environment activation is needed for the npm commands: they automatically use `.venv`.
+
+```powershell
+npm.cmd run check             # Python tests and React build; no provider calls
+npm.cmd run evaluate          # Real 50-question evaluation; writes evaluation/RESULTS.md
+```
+
+For Python directly, the equivalents are `.\.venv\Scripts\python.exe -m pytest -q` and `.\.venv\Scripts\python.exe -m evaluation.run`. Vercel uses `api/index.py` and installs `requirements.txt`; existing cloud environment variable names stay the same.

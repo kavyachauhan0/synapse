@@ -5,9 +5,9 @@
   "buildCommand": "node scripts/vercel-npm.mjs build",
   "outputDirectory": "frontend/dist",
   "functions": {
-    "api/index.js": {
+    "api/index.py": {
       "maxDuration": 300,
-      "includeFiles": "node_modules/{@napi-rs/canvas*/**,pdf-parse/dist/worker/**,pdfjs-dist/legacy/build/pdf.worker.mjs}"
+      "excludeFiles": "{node_modules,frontend,backend/tests,e2e,evaluation,docs,artifacts,.venv,.github}/**"
     }
   },
   "rewrites": [

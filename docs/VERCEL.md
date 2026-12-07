@@ -34,7 +34,7 @@ Local Ollama models cannot serve Vercel while your laptop is off. This cloud pro
 ## 4. Add Redis Cloud
 
 1. Open [Redis Cloud](https://redis.io/try-free/) and create a free database if available for your account.
-2. Copy the database's **Node.js connection URL**, including username, password, hostname, and port. Use `rediss://` when TLS is enabled, or the exact `redis://` URL provided by the dashboard.
+2. Copy the database's **Redis connection URL**, including username, password, hostname, and port. Use `rediss://` when TLS is enabled, or the exact `redis://` URL provided by the dashboard.
 3. Save this as `REDIS_URL`. This app uses the Redis wire protocol; an HTTP/REST token URL is not interchangeable.
 
 Configure this to demonstrate Redis caching. If Redis is unavailable, the deployed app still answers questions without caching. MongoDB and Qdrant remain required; there is no in-memory database/vector substitute.
@@ -74,8 +74,8 @@ If the folder already has a repository or remote, use that existing repository i
 1. Open [Vercel](https://vercel.com/new), sign in, and choose **Add New → Project → Import Git Repository**.
 2. Select `synapse`.
 3. Keep **Root Directory** as the repository root (`.`), not `frontend` or `backend`.
-4. Use **Vite** as the framework. The included `vercel.json` sets install command `node scripts/vercel-npm.mjs install`, build command `node scripts/vercel-npm.mjs build`, and output directory `frontend/dist`. If dashboard command overrides are enabled, use these same commands. The install step uses the lockfile and includes frontend development dependencies and native optional packages required by PDF processing.
-5. Choose **Node.js 24.x** in project settings. Use Fluid Compute; `api/index.js` is configured for a maximum 300-second function duration. The app imposes a shorter 240-second request timeout.
+4. Use **Vite** as the framework. The included `vercel.json` sets install command `node scripts/vercel-npm.mjs install`, build command `node scripts/vercel-npm.mjs build`, and output directory `frontend/dist`. If dashboard command overrides are enabled, use these same commands. The npm install step uses the frontend lockfile. The Python function installs its separate dependencies from root `requirements.txt`.
+5. Keep **Node.js 24.x** for the frontend build. The API uses **Python 3.13**, selected by `.python-version` and `pyproject.toml`. Keep the **Vite** framework preset for this combined React + Python-function project. Use Fluid Compute; `api/index.py` is configured for a maximum 300-second function duration. The app imposes a shorter 240-second request timeout.
 6. Add these environment variables in Vercel for **Production**. Add them to Preview too only if you want preview deployments to access these databases.
 
 | Name | Value |
@@ -114,6 +114,10 @@ Do not prefix these names with `VITE_`; they must stay on the server. Do not pas
 - AI allowance error: wait for the provider window to reset, check Groq's limits, and shorten the question/document. It is not a fake-answer fallback.
 - Redis missing: chat continues; the System screen shows uncached mode. Restore `REDIS_URL` and redeploy to restore caching.
 - Build warnings: Node is pinned to `24.x`; the exact locked esbuild version has its install script approved in `package.json`. The Vercel npm wrapper removes the unsupported `npm_config_cache_dir` setting before starting npm and preserves the supported cache setting. No blanket script approval is needed.
-- Native PDF startup errors: PDF/canvas loads only for PDF requests; Vercel explicitly includes the native canvas packages and worker assets. After pushing a packaging fix, redeploy the latest commit without reusing the build cache, then check readiness and upload an actual PDF.
+- PDF extraction uses Python `pypdf`; the former Node canvas/worker packages have been removed. After the Python migration, deploy the latest commit without the old build cache and test a real PDF upload.
 
-References: [Vercel Express support](https://vercel.com/docs/frameworks/backend/express), [function limits](https://vercel.com/docs/functions/limitations), [duration](https://vercel.com/docs/functions/configuring-functions/duration), [Qdrant native cloud inference](https://qdrant.tech/documentation/inference/cloud-inference/), [free embedding models](https://qdrant.tech/documentation/cloud/inference/), [Groq models](https://console.groq.com/docs/models), [Groq limits](https://console.groq.com/docs/rate-limits), [Atlas free-cluster limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), [Qdrant free-cluster lifecycle](https://qdrant.tech/documentation/cloud/create-cluster/).
+References: [Vercel Python runtime](https://vercel.com/docs/functions/runtimes/python), [function limits](https://vercel.com/docs/functions/limitations), [duration](https://vercel.com/docs/functions/configuring-functions/duration), [Qdrant native cloud inference](https://qdrant.tech/documentation/inference/cloud-inference/), [free embedding models](https://qdrant.tech/documentation/cloud/inference/), [Groq models](https://console.groq.com/docs/models), [Groq limits](https://console.groq.com/docs/rate-limits), [Atlas free-cluster limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), [Qdrant free-cluster lifecycle](https://qdrant.tech/documentation/cloud/create-cluster/).
+
+## Updating an existing Synapse deployment to Python
+
+Keep the repository root, Vite preset, frontend output directory and current private environment variables. The tracked `vercel.json` routes `/api/*` to `api/index.py`; Python dependencies are in root `requirements.txt`. Push the migration, then check the new deployment. If Vercel does not deploy automatically, open Deployments and redeploy the latest commit with the build cache disabled. The readiness JSON now includes `"language":"Python"`. No database migration or new service key is required.

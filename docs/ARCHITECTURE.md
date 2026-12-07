@@ -1,25 +1,25 @@
 # Architecture
 
-Synapse has two profiles sharing the same Express API, React UI, MongoDB models, document pipeline, and LangGraph workflow.
+Synapse has two profiles sharing the same FastAPI API, React UI, MongoDB records, document pipeline, and LangGraph workflow.
 
 | Component | Public cloud profile | Local learning profile |
 | --- | --- | --- |
-| App hosting | Vercel static frontend + Node API function | Vite/Node |
+| App hosting | Vercel static frontend + Python ASGI function | Vite + Python/Uvicorn |
 | Application data | MongoDB Atlas | Configured MongoDB service |
 | Vector search | Qdrant Cloud | Configured Qdrant service |
 | Embeddings | Qdrant Cloud native MiniLM inference, 384 dimensions | Ollama `nomic-embed-text` |
 | Chat | Groq via LangChain; configured as `openai/gpt-oss-20b` | Ollama installed chat model via LangChain |
 | Cache | Redis Cloud, optional for availability | Configured Redis service, required at startup |
 
-`VERCEL=1` selects cloud by default. `DEPLOYMENT_MODE` can select a profile explicitly. `backend/src/config/env.js` validates required values. The root `api/index.js` caches a lazy runtime promise within a warm function; unsuccessful startup is cleared so later requests can retry. MongoDB uses a small connection pool. `vercel.json` builds `frontend/dist`, routes `/api/*` to the function, and routes application pages to the SPA.
+`VERCEL=1` selects cloud by default. `DEPLOYMENT_MODE` can select a profile explicitly. `backend/synapse/config.py` validates required values. The root `api/index.py` reuses a lazily initialized Python runtime within a warm function; unsuccessful startup is cleared so later requests can retry. MongoDB uses a small connection pool. `vercel.json` builds `frontend/dist`, routes `/api/*` to the function, and routes application pages to the SPA.
 
 ## Document ingestion
 
-Multer holds a single bounded upload in memory. The API validates format/size and acquires a MongoDB library lease for the current user so concurrent uploads cannot bypass workspace limits. It hashes the file to prevent duplicates, records the document, extracts PDF pages or UTF-8 text, and splits text using LangChain's `RecursiveCharacterTextSplitter` (1,000 characters, 150 overlap). Large extractions and image-only scans are rejected with a useful error.
+FastAPI/Starlette parses a bounded multipart upload, which is read into memory. The API validates format/size and acquires a MongoDB library lease for the current user so concurrent uploads cannot bypass workspace limits. It hashes the file to prevent duplicates, records the document, extracts PDF pages or UTF-8 text, and splits text using LangChain's `RecursiveCharacterTextSplitter` (1,000 characters, 150 overlap). Large extractions and image-only scans are rejected with a useful error.
 
-Extracted pages are stored in MongoDB, bounded to 50,000 characters and 80 chunks per file. The original uploaded bytes are not retained. Indexing sends batches to Qdrant and finishes before the upload response returns. Ready status is published only after all batches succeed. A failed attempt removes partial vectors where possible and stores an error. Retry reads saved text from MongoDB, so a fresh Vercel function can handle it. There is no background worker or filesystem persistence requirement.
+PDF extraction uses Python pypdf, with no Node PDF/canvas dependency. Extracted pages are stored in MongoDB, bounded to 50,000 characters and 80 chunks per file. The original uploaded bytes are not retained. Indexing sends batches to Qdrant and finishes before the upload response returns. Ready status is published only after all batches succeed. A failed attempt removes partial vectors where possible and stores an error. Retry reads saved text from MongoDB, so a fresh Vercel function can handle it. There is no background worker or filesystem persistence requirement.
 
-The local profile uses LangChain's QdrantVectorStore with Ollama embeddings and search prefixes. The cloud profile extends that vector-store interface to send Qdrant's `{ text, model }` inference objects for upsert and query. Qdrant computes the actual dense embeddings remotely. Collections are suffixed with a hash of the embedding model; a dimension mismatch requires a new collection/re-index.
+The Python Qdrant adapter uses HTTPX REST calls, LangChain Document objects and owner filters. Local mode uses Ollama embeddings with search prefixes. Cloud mode sends Qdrant `{ text, model }` inference objects for upsert and query. Qdrant computes the actual dense embeddings remotely. Collections are suffixed with a hash of the embedding model; a dimension mismatch requires a new collection/re-index.
 
 ## Retrieval and agent graph
 
@@ -40,7 +40,7 @@ Model outputs are bounded to limit inference usage. A whole-document exhaustive 
 
 Retrieved context and cited evidence are separate. The graph emits all retrieved passages for the workflow and evaluation, while the UI shows only passages explicitly referenced in the answer under **CITED PASSAGES**. It recognizes common citation bracket variants and ignores the former automatic retrieval-list footer when selecting source chips for older messages. The backend no longer appends references when a model omits citations; completed answers with retrieved context but no recognized citation show a notice. Opening a source shows its full passage for context, not an automatically verified supporting sentence. Citation selection does not establish semantic support for a claim.
 
-Cache pipeline version 9 prevents reuse of answers created before the guardrail update. The version is shared by chat and the evaluation runner through `guardrails.js`. Existing saved conversations are not rewritten. The benchmark has 50 questions across 10 documents and records generated, directly extracted and not-found response paths separately. The three headline metrics cover reference facts, required evidence and workflow time, not full citation correctness. The latest saved run used pipeline version 9 and completed 49 of 50 attempted requests.
+Cache pipeline version 10 prevents reuse of answers created before the guardrail update. The version is shared by chat and the evaluation runner through `guardrails.py`. Existing saved conversations are not rewritten. The benchmark has 50 questions across 10 documents and records generated, directly extracted and not-found response paths separately. The three headline metrics cover reference facts, required evidence and workflow time, not full citation correctness. The latest saved run used pipeline version 9 and completed 49 of 50 attempted requests.
 
 Existing ready documents with saved `pagesContent` support these routes immediately; no schema migration or re-index is required. Old records without saved readable text may need re-uploading. Qdrant remains the vector database and is required for application readiness; application-side text ranking is not an in-memory vector/database replacement.
 
@@ -60,11 +60,11 @@ Run `npm run test:guardrails` for deterministic negative and positive cases with
 
 ## State, sessions, and concurrency
 
-Mongoose schemas cover users, sessions, documents, conversations, messages, leases, and quotas. Session and lease/counter cleanup use TTL indexes where appropriate. Guest users are assigned random workspace IDs and disabled password logins; the visitor supplies no email/password. Signed JWTs refer to revocable sessions stored in MongoDB. The HttpOnly same-origin cookie is set automatically; cloud cookies use HTTPS. Ordinary accounts remain available only in the local profile.
+PyMongo collections store users, sessions, documents, conversations, messages, leases, and quotas. Session and lease/counter cleanup use TTL indexes where appropriate. Guest users are assigned random workspace IDs and disabled password logins; the visitor supplies no email/password. Signed JWTs refer to revocable sessions stored in MongoDB. The HttpOnly same-origin cookie is set automatically; cloud cookies use HTTPS. Ordinary accounts remain available only in the local profile.
 
 All user-owned data operations are scoped to the session's user ID. Guest access expires after 24 hours. Expired vectors and records are deleted in small batches when later guest workspaces are created, with a cleanup lease to avoid duplicate work. There is no promise of deletion at an exact wall-clock time. The public API never returns stored extracted pages, hashes, or internal file locations.
 
-MongoDB leases serialize each workspace's chat and library operations across Vercel instances. Cloud counters enforce shared and per-workspace daily budgets. Express limits provide an additional per-instance request brake; they are not the durable cross-instance quota mechanism. Requests abort within 240 seconds and release their leases on normal completion/failure. If a function is killed, leases expire so later work can proceed. A lost upload can leave a processing record; after the lease expires, delete/re-upload or re-index from saved text.
+MongoDB leases serialize each workspace's chat and library operations across Vercel instances. Cloud counters enforce shared and per-workspace daily budgets. Per-instance API limits provide an additional per-instance request brake; they are not the durable cross-instance quota mechanism. Requests abort within 240 seconds and release their leases on normal completion/failure. If a function is killed, leases expire so later work can proceed. A lost upload can leave a processing record; after the lease expires, delete/re-upload or re-index from saved text.
 
 Redis keys include workspace, model, task, ready document revisions, and recent history. Entries expire after 15 minutes. Cloud cache read/write/connection failures do not replace Redis with memory: the app continues without caching. MongoDB and Qdrant remain required. Deleted documents are excluded from new retrieval/cache keys; past conversation messages may retain their previously cited excerpts until that conversation or workspace is removed.
 
@@ -74,4 +74,10 @@ SSE sends metadata, cache hit/miss, live agent progress, sources, checked answer
 
 The API catches provider/validation errors and exposes readable messages without keys. A missing service prevents readiness; optional Redis does not. Provider availability and actual cloud routing/PDF packaging still require deployment testing with real credentials. Free quotas, database suspension, model changes, and hallucinations are practical limits, not solved by the local test suite.
 
-Evaluation diagnostics are intentionally small and separate from public chat errors. `evaluation/diagnostics.mjs` extracts only allowlisted service/category/status/code fields and a parsed `Retry-After` value, looking through nested causes and aggregate network errors. The runner tags model operations as Groq and retrieval/indexing operations as Qdrant; application-generated limits are distinguished from provider HTTP statuses. These labels identify the associated operation, not necessarily the ultimate root cause. Safe details appear in terminal output, per-question Markdown failures and checkpointed JSON. Setup/cleanup failures also get these details when available. No raw SDK error, body, URL or authorization header is copied to these fields.
+Evaluation diagnostics are intentionally small and separate from public chat errors. `evaluation/diagnostics.py` extracts only allowlisted service/category/status/code fields and a parsed `Retry-After` value, looking through nested causes and aggregate network errors. The runner tags model operations as Groq and retrieval/indexing operations as Qdrant; application-generated limits are distinguished from provider HTTP statuses. These labels identify the associated operation, not necessarily the ultimate root cause. Safe details appear in terminal output, per-question Markdown failures and checkpointed JSON. Setup/cleanup failures also get these details when available. No raw SDK error, body, URL or authorization header is copied to these fields.
+
+## Python migration
+
+The backend is a small Python package in `backend/synapse/`: `api.py` defines HTTP routes and SSE; `auth.py` handles sessions; `documents.py` extracts/indexes uploads; `text.py` and `retrieval.py` route and rank evidence; `rag.py` talks to Qdrant; `graph.py` defines the LangGraph stages and LangChain tools; `ai.py` calls Groq/Ollama; `chat.py` handles history and caching; `storage.py` wraps MongoDB and Redis. `config.py` and `errors.py` contain shared settings/errors. `guardrails.py` uses the inspectable patterns in `policy.py`.
+
+MongoDB collection names, record fields, JWT issuer/audience, cookie name, Qdrant collection suffixes/payloads and REST/SSE contracts are retained. Existing ready documents and sessions remain usable. Cache version 10 intentionally stops reuse of old generated answers. The saved full benchmark is a historical JavaScript result; Python quality scores require a new evaluation run. Python tests compare recorded JavaScript routing, chunking, guardrail and scoring cases, and exercise the API. Browser tests keep React behavior covered. A live isolated smoke test verifies actual MongoDB/Qdrant/Groq/Redis integration.

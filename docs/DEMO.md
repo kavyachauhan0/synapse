@@ -28,7 +28,7 @@ Generation time and free provider allowances affect demo duration. A sample is r
 
 After the cloud deployment and live checks pass, wording you can defend includes:
 
-- Built and deployed a MERN document intelligence app on Vercel with private guest workspaces, PDF/text ingestion, persistent history, and streamed answers with source excerpts.
+- Built and deployed a Python/FastAPI + React document intelligence app on Vercel with private guest workspaces, PDF/text ingestion, persistent history, and streamed answers with source excerpts.
 - Implemented a LangChain/LangGraph RAG workflow with retrieval, model-backed evidence analysis, and answer generation over Qdrant vector search.
 - Added Redis response caching, MongoDB-backed concurrency controls and quotas, and automated isolation/document-lifecycle checks.
 

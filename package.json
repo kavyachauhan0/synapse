@@ -1,10 +1,9 @@
 {
   "name": "synapse",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "workspaces": [
-    "backend",
     "frontend"
   ],
   "engines": {
@@ -14,17 +13,17 @@
     "esbuild@0.28.2": true
   },
   "scripts": {
-    "setup": "node scripts/setup.mjs",
-    "doctor": "node scripts/doctor.mjs",
-    "dev": "node scripts/require-services.mjs && concurrently -k -n api,web -c cyan,magenta \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "setup": "node scripts/python.mjs -m scripts.manage setup",
+    "doctor": "node scripts/python.mjs -m scripts.manage doctor",
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"node scripts/python.mjs -m uvicorn backend.synapse.api:app --host 127.0.0.1 --port 5000 --reload\" \"npm run dev -w frontend\"",
     "build": "npm run build -w frontend",
-    "start": "npm start -w backend",
-    "test": "npm test -w backend",
-    "test:guardrails": "node --test backend/test/guardrails.test.js",
-    "test:integration": "node scripts/integration.mjs",
-    "test:live": "node scripts/live-smoke.mjs",
+    "start": "node scripts/python.mjs -m uvicorn backend.synapse.api:app --host 0.0.0.0 --port 5000",
+    "test": "node scripts/python.mjs -m pytest -q",
+    "test:guardrails": "node scripts/python.mjs -m pytest backend/tests/test_guardrails.py -q",
+    "test:integration": "node scripts/python.mjs -m scripts.verify_services",
+    "test:live": "node scripts/python.mjs -m scripts.verify_services --live",
     "test:ui": "playwright test",
-    "evaluate": "node scripts/evaluate.mjs",
+    "evaluate": "node scripts/python.mjs -m evaluation.run",
     "check": "npm test && npm run build"
   },
   "devDependencies": {

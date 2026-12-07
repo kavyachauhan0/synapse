@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { textPDF } from '../backend/test/helpers/pdf.js';
+import { textPDF } from './helpers/pdf.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 test.afterAll(async () => {
   const response = await fetch('http://127.0.0.1:5000/__e2e_cleanup', { method: 'POST', signal: AbortSignal.timeout(15000) });
   expect(response.ok).toBe(true);
+  await response.json();
 });
 test('desktop and mobile workspace, upload, modes, sources, history, and logout', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });

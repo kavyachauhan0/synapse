@@ -19,3 +19,9 @@ artifacts/
 evaluation/runs/
 docs/INTERVIEW_PREP.html
 /preparation/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.learnscope-upload-work/

@@ -92,4 +92,4 @@ npm.cmd run check             # Python tests and React build; no provider calls
 npm.cmd run evaluate          # Real 50-question evaluation; writes evaluation/RESULTS.md
 ```
 
-For Python directly, the equivalents are `.\.venv\Scripts\python.exe -m pytest -q` and `.\.venv\Scripts\python.exe -m evaluation.run`. Vercel uses `api/index.py` and installs `requirements.txt`; existing cloud environment variable names stay the same.
+For Python directly, the equivalents are `.\.venv\Scripts\python.exe -m pytest -q` and `.\.venv\Scripts\python.exe -m evaluation.run`. Vercel uses `api/index.py` and installs the dependencies declared in `pyproject.toml`; existing cloud environment variable names stay the same.

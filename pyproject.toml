@@ -3,6 +3,25 @@ name = "synapse"
 version = "2.0.0"
 description = "Document RAG with a Python FastAPI backend and React frontend"
 requires-python = ">=3.12,<3.14"
+# Vercel prefers this manifest; keep the local pip file in sync.
+dependencies = [
+    "fastapi==0.165.2",
+    "uvicorn==0.56.0",
+    "httpx==0.29.0",
+    "pymongo==4.20.2",
+    "redis==7.4.1",
+    "PyJWT==2.15.1",
+    "pypdf==6.21.4",
+    "python-dotenv==1.2.4",
+    "python-multipart==0.0.34",
+    "bcrypt==5.1.0",
+    "langgraph==1.2.25",
+    "langchain-core==1.9.2",
+    "langchain-groq==1.2.1",
+    "langchain-ollama==1.2.0",
+    "langchain-text-splitters==1.2.0",
+    "regex==2026.12.6"
+]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]

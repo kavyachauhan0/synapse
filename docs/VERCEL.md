@@ -74,7 +74,7 @@ If the folder already has a repository or remote, use that existing repository i
 1. Open [Vercel](https://vercel.com/new), sign in, and choose **Add New → Project → Import Git Repository**.
 2. Select `synapse`.
 3. Keep **Root Directory** as the repository root (`.`), not `frontend` or `backend`.
-4. Use **Vite** as the framework. The included `vercel.json` sets install command `node scripts/vercel-npm.mjs install`, build command `node scripts/vercel-npm.mjs build`, and output directory `frontend/dist`. If dashboard command overrides are enabled, use these same commands. The npm install step uses the frontend lockfile. The Python function installs its separate dependencies from root `requirements.txt`.
+4. Use **Vite** as the framework. The included `vercel.json` sets install command `node scripts/vercel-npm.mjs install`, build command `node scripts/vercel-npm.mjs build`, and output directory `frontend/dist`. If dashboard command overrides are enabled, use these same commands. The npm install step uses the frontend lockfile. The Python function installs its dependencies from root `pyproject.toml`; `requirements.txt` mirrors them for local pip setup.
 5. Keep **Node.js 24.x** for the frontend build. The API uses **Python 3.13**, selected by `.python-version` and `pyproject.toml`. Keep the **Vite** framework preset for this combined React + Python-function project. Use Fluid Compute; `api/index.py` is configured for a maximum 300-second function duration. The app imposes a shorter 240-second request timeout.
 6. Add these environment variables in Vercel for **Production**. Add them to Preview too only if you want preview deployments to access these databases.
 

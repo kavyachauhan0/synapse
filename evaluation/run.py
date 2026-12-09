@@ -20,7 +20,7 @@ from backend.synapse.rag import RagService
 from backend.synapse.storage import iso_now
 from backend.synapse.text import split_text
 from .diagnostics import diagnostic_summary, error_details, service_error, with_service
-from .metrics import render_report, score_case, summarize, validate_dataset
+from .metrics import render_report, score_case, score_support, summarize, summarize_support, validate_dataset
 
 
 class EvaluationAI:
@@ -46,6 +46,25 @@ class EvaluationRag:
     async def retrieve(self, *args, **kwargs):
         async with with_service("Qdrant"):
             return await self.rag.retrieve(*args, **kwargs)
+
+
+def score_result(case, result, document_ids):
+    """Annotate recorded sources only; never change evidence sent to the model."""
+    recorded = {**result, "sources": []}
+    for source in result.get("sources", []):
+        passage = {key: value for key, value in source.items() if key != "fixtureDocumentId"}
+        fixture_id = document_ids.get(source.get("documentId"))
+        if fixture_id is not None:
+            passage["fixtureDocumentId"] = fixture_id
+        recorded["sources"].append(passage)
+    recorded["score"] = score_case(case, recorded)
+    claim_patterns = [pattern for fact in case.get("facts", [])
+                      for pattern in fact.get("support", {}).get("claimPatterns", [])]
+    support = [{"factIndex": index, **score_support(fact, recorded, claim_patterns=claim_patterns)}
+               for index, fact in enumerate(case.get("facts", [])) if "support" in fact]
+    if support:
+        recorded["support"] = support
+    return recorded
 
 
 async def evaluate(args):
@@ -75,7 +94,8 @@ async def evaluate(args):
 
     def save():
         (output / "RESULTS.md").write_text(render_report(dataset, results, metadata), encoding="utf-8")
-        raw_path.write_text(json.dumps({"metadata": metadata, "results": results, "summary": summarize(results)}, indent=2, ensure_ascii=False), encoding="utf-8")
+        raw_path.write_text(json.dumps({"metadata": metadata, "results": results, "summary": summarize(results),
+                                       "supportSummary": summarize_support(results)}, indent=2, ensure_ascii=False), encoding="utf-8")
 
     try:
         secrets_path = ROOT / ".env.cloud.local"
@@ -100,6 +120,7 @@ async def evaluate(args):
             chunks += [{"id": str(uuid4()), "userId": user_id, "documentId": identifier, "name": name, "page": None, "text": text} for text in split_text(documents[doc["id"]])]
         print(f"Evaluating {len(dataset['cases'])} questions with {config.chat_model}. No cache or LLM judge.")
         print(f"Indexing {len(chunks)} passages in an isolated temporary Qdrant collection.")
+        document_ids = {document["id"]: fixture_id for fixture_id, document in indexed.items()}
         async with with_service("Qdrant"), asyncio.timeout(180):
             await rag.index(chunks)
         for index, case in enumerate(dataset["cases"]):
@@ -123,7 +144,7 @@ async def evaluate(args):
             except Exception as error:
                 result.update(error=public_error(error), errorDetails=error_details(error))
             result["elapsedMs"] = round((time.monotonic() - started) * 1000)
-            result["score"] = score_case(case, result)
+            result = score_result(case, result, document_ids)
             results.append(result)
             outcome = "request error" if result.get("error") else "answer pass" if result["score"]["answerPass"] else "answer check failed"
             print(f"[{index + 1}/{len(dataset['cases'])}] {case['id']}: {outcome} ({result['elapsedMs'] / 1000:.1f}s)")

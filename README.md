@@ -58,6 +58,8 @@ These are pre-migration measurements, not scores for the Python version. Re-run 
 
 See the [latest results](evaluation/RESULTS.md) and [evaluation instructions](evaluation/README.md). Generated answers use real providers; direct quotations are recorded separately. These reference checks do not establish general accuracy or full citation correctness. The earlier 24-question result is preserved as an [archived baseline](evaluation/BASELINE.md).
 
+Optional evaluation-only claim-support checks require all annotated evidence premises in the cited passages and report pass, fail, ambiguous, and unassessed results separately from those metrics. **The existing 50 cases are still unannotated for support.** Synthetic regression tests verify checker behavior, not live-model accuracy; see the [configuration, offline commands, and limitations](evaluation/README.md#optional-annotated-claim-support-checks).
+
 With dependencies and private cloud credentials configured, run `npm run evaluate`. Software checks are separate: `npm run check` runs the automated tests and production build.
 
 Run `npm run test:guardrails` for the dedicated scope, injection, redaction, and output checks without provider calls. Evaluation errors include safe service/status/network/retry details in the terminal and report; unavailable details are marked unknown.
